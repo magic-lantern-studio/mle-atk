@@ -75,7 +75,7 @@
       <ProgramDataBaseFileName>$(Platform)\$(Configuration)\mleatk_rehearsal\mleatk.pdb</ProgramDataBaseFileName>
     </ClCompile>
     <Link>
-      <AdditionalDependencies>mlertd.lib;mlmathd.lib;DWPd.lib;ivrolesd.lib;Mle3dSetd.lib;MleIvStaged.lib;mlutild.lib;coin4d.lib;psapi.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>mlertd.lib;mlmathd.lib;DWPd.lib;Mle3dSetd.lib;mlutild.lib;coin4d.lib;psapi.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <OutputFile>$(Platform)\$(Configuration)\mleatk_rehearsal\mleatkd.dll</OutputFile>
       <AdditionalLibraryDirectories>$(MLE_ROOT)\lib64\rehearsal;$(COINDIR)\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <GenerateDebugInformation>true</GenerateDebugInformation>
@@ -117,7 +117,7 @@ xcopy /y ..\..\..\common\include\mle\*.h $(MLE_ROOT)\include\mle
       <ProgramDataBaseFileName>$(Platform)\$(Configuration)\mleatk_rehearsal\mleatk.pdb</ProgramDataBaseFileName>
     </ClCompile>
     <Link>
-      <AdditionalDependencies>mlert.lib;mlmath.lib;DWP.lib;ivroles.lib;Mle3dSet.lib;MleIvStage.lib;mlutil.lib;coin4.lib;psapi.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>mlert.lib;mlmath.lib;DWP.lib;Mle3dSet.lib;mlutil.lib;coin4.lib;psapi.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <OutputFile>$(OutDir)mleatk.dll</OutputFile>
       <AdditionalLibraryDirectories>$(MLE_ROOT)\lib64\rehearsal;$(COINDIR)\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <GenerateDebugInformation>true</GenerateDebugInformation>
