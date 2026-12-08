@@ -42,6 +42,9 @@
 // COPYRIGHT_END
 
 // Include Magic Lantern Player header files. 
+#include <limits.h>
+#include <stdint.h>
+#include <stdlib.h>
 #include <memory>
 #include <vector>
 #include "mle/MlePlayer.h"
@@ -182,6 +185,16 @@ MlePlayer::~MlePlayer()
 /*****************************************************************************
 * Creating a player
 *****************************************************************************/
+// A file descriptor, given as a decimal argument of create.
+static bool getDescriptor(const char* arg, int& fd)
+{
+    char* end;
+    long value = strtol(arg, &end, 10);
+    if (end == arg || *end || value < 0 || value > INT_MAX) return false;
+    fd = (int) value;
+    return true;
+}
+
 MlePlayer*
 MlePlayer::create(int argc, char* argv[])
 {
@@ -193,19 +206,23 @@ MlePlayer::create(int argc, char* argv[])
     int writeFD= -1;
     int errorFD = -1;
     void* m_objID = 0;
-    sscanf(argv[1], "%d", &writeFD);
+    if (!getDescriptor(argv[1], writeFD)) return(NULL);
     MLE_DEBUG_CAT("ATK",
         printf("Write FD = %d\n", writeFD);
     );
-    sscanf(argv[2], "%d", &readFD);
+    if (!getDescriptor(argv[2], readFD)) return(NULL);
     MLE_DEBUG_CAT("ATK",
         printf("Read FD = %d\n", readFD);
     );
-    sscanf(argv[3], "%d", &errorFD);
+    if (!getDescriptor(argv[3], errorFD)) return(NULL);
     MLE_DEBUG_CAT("ATK",
         printf("ErrorFD = %d\n", errorFD);
     );
-    sscanf(argv[4], "%d", &m_objID);
+    // The identifier is decimal, and as wide as a pointer.
+    long long id = 0;
+    int used = 0;
+    if (sscanf(argv[4], "%lld%n", &id, &used) != 1 || argv[4][used]) return(NULL);
+    m_objID = (void*) (intptr_t) id;
     MLE_DEBUG_CAT("ATK",
         printf("ObjID = %d\n", m_objID);
     );
@@ -228,11 +245,11 @@ MlePlayer::create(int argc, char* argv[])
 
     // dup off error FD to stdin and stderr.
 #if defined(_WINDOWS)
-    if (_dup2(errorFD, STDOUT_FILENO) != STDOUT_FILENO)
+    if (_dup2(errorFD, STDOUT_FILENO) != 0)
     {
         printf("Player Error: Could not dup stdout\n");
     }
-    if (_dup2(errorFD, STDERR_FILENO) != STDERR_FILENO)
+    if (_dup2(errorFD, STDERR_FILENO) != 0)
     {
         printf("Player Error: Could not dup sterr\n");
     }
@@ -246,7 +263,9 @@ MlePlayer::create(int argc, char* argv[])
         printf("Player Error: Could not dup sterr\n");
     }
 #endif
-    close(errorFD);
+    // Not if the tool gave stdout or stderr as the error descriptor.
+    if (errorFD != STDOUT_FILENO && errorFD != STDERR_FILENO)
+        close(errorFD);
 
     return(player);
 }

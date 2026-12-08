@@ -34,7 +34,6 @@
 // What the actor messages of the player do: properties and transforms read,
 // written and watched, through the getters and setters of a test actor.
 
-#include <signal.h>
 #include <string.h>
 #include <string>
 #include <vector>
@@ -131,14 +130,7 @@ class ActorMessageTest : public ::testing::Test
             PropertyActor::initClass();
             initialized = true;
         }
-        // A player takes the fatal signals; the tests keep what they had.
-        const int signals[] = { SIGBUS, SIGSEGV, SIGABRT, SIGSYS };
-        struct sigaction old[4];
-        for (int i = 0; i < 4; i++)
-            sigaction(signals[i], NULL, &old[i]);
         player = new MlePlayer(pipes.releasePlayer(), NULL);
-        for (int i = 0; i < 4; i++)
-            sigaction(signals[i], &old[i], NULL);
         actor = new PropertyActor;
         actor->setName("hero");
     }
@@ -319,6 +311,18 @@ TEST_F(ActorMessageTest, AChangeOfARegisteredPropertyIsSentOnce)
     ASSERT_NE(change, nullptr);
     EXPECT_STRNE(change->m_msgName, "PropertyChange");
     delete change;
+}
+
+// The sanitizers check that each is freed once.
+TEST_F(ActorMessageTest, APlayerWithRegisteredPropertiesIsDeleted)
+{
+    deliver(message("RegisterProp", { "hero", "count" }));
+    deliver(message("RegisterProp", { "hero", "count" }));
+    deliver(message("RegisterProp", { "hero", "label" }));
+    deliver(message("UnregisterProp", { "hero", "label" }));
+    deliver(message("UnregisterProp", { "hero", "label" }));
+    delete actor;
+    actor = NULL;
 }
 
 TEST_F(ActorMessageTest, TheTypeAndTheNameOfAnActor)
