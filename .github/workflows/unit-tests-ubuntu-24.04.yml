@@ -64,7 +64,7 @@ jobs:
           ls "$MLE_ROOT/lib/rehearsal"
 
       # The ATK is built with the parts up to the sets; only the stage module
-      # is taken from the stages artifact.
+      # and its headers are taken from the stages artifact.
       - name: Download the stage and Coin and SoXt
         env:
           GH_TOKEN: ${{ github.token }}
@@ -74,6 +74,8 @@ jobs:
             --name mle-parts-stages-ubuntu-24.04-${{ matrix.build_type }} \
             --dir stages
           cp -a stages/lib/rehearsal/MleIvStage* "$MLE_ROOT/lib/rehearsal"
+          cp -a stages/include/mle/ivstage.h stages/include/mle/MleIvStage*.h \
+            "$MLE_ROOT/include/mle"
           gh run download \
             --repo magic-lantern-studio/mle-parts \
             --name coin-soxt-ubuntu-24.04 \
