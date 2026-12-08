@@ -17,7 +17,7 @@ env:
   MLE_ROOT: ${{ github.workspace }}/MagicLantern
   FUZZ_DIR: ATK/test/linux/libAtk-test
   # fuzzer-no-link: the fuzzer follows the coverage of the library too.
-  SANITIZE: -fsanitize=fuzzer-no-link,address,undefined -fno-sanitize=vptr -fno-omit-frame-pointer
+  SANITIZE: -fsanitize=fuzzer-no-link,address,undefined -fno-sanitize=vptr -fno-sanitize-recover=undefined -fno-omit-frame-pointer
 
 jobs:
   fuzz:
@@ -55,7 +55,8 @@ jobs:
           ls "$MLE_ROOT/lib/rehearsal"
 
       # A Debug library, so that assertions are on. It replaces the one of the
-      # artifact.
+      # artifact. Only the library: with clang the example program of this build
+      # does not link without the libraries that the ATK uses.
       - name: Build and install the ATK with the sanitizers
         env:
           CC: clang
@@ -64,7 +65,7 @@ jobs:
           cmake -S ATK/linux/rehearsal -B build/lib -G "Unix Makefiles" \
             -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_FLAGS="$SANITIZE" \
             -DCMAKE_INSTALL_PREFIX="$MLE_ROOT" -DCMAKE_PREFIX_PATH="$MLE_ROOT"
-          cmake --build build/lib --parallel 4
+          cmake --build build/lib --parallel 4 --target mleatk
           cmake --install build/lib
 
       - name: Build the fuzzer

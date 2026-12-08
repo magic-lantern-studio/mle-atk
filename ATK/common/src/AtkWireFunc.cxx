@@ -61,6 +61,7 @@
 
 #include "mle/AtkWired.h"
 #include "mle/AtkWire.h"
+#include "mle/AtkWireMsg.h"
 
 AtkCreateWireFuncArray AtkWireFunc::g_wireFuncs;
 AtkCreateWireFuncArray AtkWireFunc::g_recvWireFuncs;

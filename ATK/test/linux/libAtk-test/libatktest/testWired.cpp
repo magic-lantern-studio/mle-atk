@@ -155,6 +155,16 @@ TEST(WiredTest, AMessageGoesToTheFunctionOfItsName)
     EXPECT_EQ(heard.name, "Heard");
 }
 
+// The sanitizers check that the message and its data are freed.
+TEST(WiredTest, AMessageForAFunctionWithoutACallbackIsFreed)
+{
+    registerOnce();
+    PipePair pipes;
+    AtkWired wired("Object", pipes.releasePlayer(), NULL);
+    pipes.tool->sendMsg(NULL, "Heard", (void *)"data", 5);
+    EXPECT_EQ(wired.recvAndDeliverMsg(), nullptr);
+}
+
 TEST(WiredTest, AMessageAddressedToAnotherObjectGoesToIt)
 {
     registerOnce();

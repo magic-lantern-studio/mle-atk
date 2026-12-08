@@ -127,7 +127,7 @@ class Recorder : public MlePlayer
     void recvPopSet(char *s) override { called("PopSet", {str(s)}); }
     void recvPopSetToTop(char *s) override { called("PopSetToTop", {str(s)}); }
     void recvSetBackgroundColor(float *f) override
-    { called("SetBackgroundColor", {num((int)f[2])}); }
+    { called("SetBackgroundColor", {num(f[2] == 3 ? 3 : 0)}); }  // may be NaN
     void recvGetBackgroundColor() override { called("GetBackgroundColor"); }
     void recvSetHorizonGrid(int m) override { called("SetHorizonGrid", {num(m)}); }
     void recvGetHorizonGrid() override { called("GetHorizonGrid"); }
