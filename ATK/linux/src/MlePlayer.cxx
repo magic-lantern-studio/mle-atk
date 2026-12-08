@@ -53,6 +53,7 @@
 
 #include "mle/AtkWire.h"
 #include "mle/AtkWireMsg.h"
+#include "mle/AtkPropertyValue.h"
 #include "mle/AtkCommonStructs.h"
 
 #include <mle/mlFileio.h>
@@ -360,9 +361,12 @@ MlePlayer::deliverMsg(AtkWireMsg* msg)
 		if (ret >=0) ret = msg->getString(actorName, (int) sizeof(actorName));
 		if (ret >=0) ret = msg->getString(propName, (int) sizeof(propName));
 		if (ret >=0) ret = msg->getParam(data, len);
+		// The value is a string, as it is written in a workprint.
+		if (ret >= 0 && !memchr(data, 0, len)) ret = -1;
 		if (ret < 0)
 		{
 			printf("ERROR MlePlayer::deliverMsg - setActorProperty failed\n");
+			if (data) mlFree(data);
 			return(0);
 		}
 
@@ -1302,39 +1306,12 @@ MlePlayer::recvGetActorProperty(const char* actorClass, const char* actorName,
 			// If actor, send back message.
 			if (actor)
 			{
-				// Get datatype and dataunion.
-				const MleDwpDatatype* datatype = am->getType();
-				MleDwpDataUnion dataunion;
-				//datatype->set(&dataunion, (((char*) actor) + am->getOffset()));
-				MlePropertyEntry *entry = am->getEntry();
-				char *value;
-				entry->getProperty(actor, entry->name, (unsigned char **)&value);
-				datatype->set(&dataunion, value);
-
-				// Set up DwpOutput.
-				MleDwpOutput out;
-
-				// Transcribe into buffer.
-				datatype->write(&out, &dataunion);
-
-				// Send across wire.
-				int size;
-				char* buf;
-				out.getBuffer(&buf, &size);
-				m_wire->sendMsg(m_objID, REPLY_MSG_NAME, buf, size);
-
-#ifdef notdefined
-				// XXX special case on string
-				if (!strcmp(am->getType()->getName(), "string"))
-				{
-					char* p = *((char**) (((char*) actor) + am->getOffset()));
-					m_wire->sendMsg(objID, REPLY_MSG_NAME, p, strlen(p)+1);
-				} else {
-					m_wire->sendMsg(objID, REPLY_MSG_NAME, 
-						((char*) actor) + am->getOffset(),
-						am->getType()->getSize());
-				}
-#endif
+				// Send the value as it is written in a workprint.
+				std::string text;
+				std::vector<char> bytes;
+				atkReadProperty(actor, am, text, bytes);
+				m_wire->sendMsg(m_objID, REPLY_MSG_NAME, (void*) text.c_str(),
+				    (int) text.size() + 1);
 				return;
 			} else
 			{
@@ -1385,8 +1362,12 @@ MlePlayer::recvSetActorProperty(const char* actorClass, const char* actorName,
 				// Read into dataunion.
 				MleDwpInput in;
 				MleDwpDataUnion dataunion;
-				in.setBuffer((char*) data);
-				datatype->read(&in, &dataunion);
+				if (in.setBuffer((char*) data) != 0 ||
+				    datatype->read(&in, &dataunion) != 0)
+				{
+				    printf("RECV Set Prop: bad value for %s\n", propName);
+				    return(-1);
+				}
 
 				// Poke value into actor.
 				actor->poke(propName, &dataunion);
@@ -1538,6 +1519,7 @@ int MlePlayer::recvGetTransform(char *actorName)
 			delete m;
 			return -1;
 		}
+		delete m;
 		
 		return 0;
     }
@@ -3345,12 +3327,10 @@ MlePlayer::sendPropertyChange(MleActor* actor, char* propName)
 			AtkWireMsg* msg = new AtkWireMsg(m_objID, "PropertyChange");
 			msg->addParam(actor->getName());
 			msg->addParam(propName);
-			// XXX - we are assuming no string properties.
-			//msg->addParam(((char*) actor) + am->getOffset(), am->getType()->getSize());
-			MlePropertyEntry *entry = am->getEntry();
-			char *value;
-			entry->getProperty(actor, entry->name, (unsigned char **)&value);
-			msg->addParam(value, am->getType()->getSize());
+			std::string text;
+			std::vector<char> bytes;
+			atkReadProperty(actor, am, text, bytes);
+			msg->addParam((void*) bytes.data(), (int) bytes.size());
 
 			m_wire->sendMsg(msg);
 
@@ -3625,23 +3605,21 @@ MlePlayer::rightMouseCB(XEvent* e, void* clientData)
 
 void MlePlayer::registerProp(MleActor *actor, const char *prop)
 {
-    MlePropStruct * propStruct = new MlePropStruct;
-    propStruct->m_actor = actor;
-    propStruct->m_property = strdup(prop);
-
-    char *temp;
-    if (getPropInfo(actor, prop, (void **) &temp, propStruct->m_length) == 0)
-	{
-        propStruct->m_data  = mlMalloc(propStruct->m_length);
-		//bcopy(temp, propStruct->m_data, propStruct->m_length);
-		memcpy(propStruct->m_data, temp, propStruct->m_length);
-
-		m_propArray.add(propStruct);
-    } else
+    void *data = NULL;
+    int length = 0;
+    if (getPropInfo(actor, prop, &data, length) != 0)
 	{
         printf("MlePlayer::registerProp(): Couldn't find actor %s's "
 	       "property %s.\n", actor->getName(), prop);
+        return;
     }
+
+    MlePropStruct * propStruct = new MlePropStruct;
+    propStruct->m_actor = actor;
+    propStruct->m_property = strdup(prop);
+    propStruct->m_data = data;
+    propStruct->m_length = length;
+    m_propArray.add(propStruct);
 }
 
 
@@ -3669,7 +3647,7 @@ int MlePlayer::getPropInfo(MleActor *actor, const char *property, void **data,
     MLE_ASSERT(property != NULL);
 
     // Make sure the actor class is present.
-    MLE_ASSERT( actor->getClass() != NULL );
+    if ( actor->getClass() == NULL ) return(-1);
 
     // Get the member corresponding to the property name
     const MleActorMember *member = actor->getClass()->findMember(property);
@@ -3678,53 +3656,43 @@ int MlePlayer::getPropInfo(MleActor *actor, const char *property, void **data,
 		return(-1);
 	}
 
-	length = member->getType()->getSize();
-	//*data = ((char *) actor) + member->getOffset();
-	MlePropertyEntry *entry = member->getEntry();
-	char *value;
-	entry->getProperty(actor, entry->name, (unsigned char **)&value);
-	*data = value;
+	// The value as text, in memory that the caller frees.
+	std::string text;
+	std::vector<char> bytes;
+	atkReadProperty(actor, member, text, bytes);
+	length = (int) text.size() + 1;
+	*data = mlMalloc(length);
+	memcpy(*data, text.c_str(), length);
 
 	return(0);
 }
 
 void MlePlayer::notifyPropChanged(void)
 {
-    char *data;
     int length;
 
     for (int i = 0; i < m_propArray.getLength(); i++)
 	{
         MlePropStruct *current = m_propArray[i];
-		if (getPropInfo(current->m_actor, current->m_property, (void **) &data,
-				length) == 0)
-		{
-			if (length != current->m_length ||
-				//bcmp(data, current->m_data, current->m_length) != 0)
-				memcmp(data, current->m_data, current->m_length) != 0)
-			{
-
-				sendPropertyChange(current->m_actor, current->m_property);
-
-				// save copy of new value
-				if (length != current->m_length)
-				{
-					if (current->m_data != NULL)
-					{
-						current->m_data = mlRealloc(current->m_data, length);
-					} else {
-						current->m_data = mlMalloc(length);
-					}
-					current->m_length = length;
-				}
-				//bcopy(data, current->m_data, length);
-				memcpy(current->m_data, data, length);
-			}
-		} else
+		void *value = NULL;
+		if (getPropInfo(current->m_actor, current->m_property, &value,
+				length) != 0)
 		{
 			printf("MlePlayer::notifyPropChanged(): Couldn't find property %s "
 			   "in actor %s to send change notification.\n",
-			   current->m_actor->getName(), current->m_property);
+			   current->m_property, current->m_actor->getName());
+		} else if (length != current->m_length ||
+			memcmp(value, current->m_data, length) != 0)
+		{
+			sendPropertyChange(current->m_actor, current->m_property);
+
+			// Keep the new value.
+			mlFree(current->m_data);
+			current->m_data = value;
+			current->m_length = length;
+		} else
+		{
+			mlFree(value);
 		}
     }
 }
