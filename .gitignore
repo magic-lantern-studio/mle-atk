@@ -19,3 +19,6 @@
 **/ltmain.sh
 **/depcomp
 **/exampleProgram
+
+# The unit test runner is a source directory with that name.
+!ATK/test/linux/libAtk-test/exampleProgram/
