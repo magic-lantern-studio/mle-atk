@@ -41,6 +41,13 @@
 //
 // COPYRIGHT_END
 
+// Include system header files.
+#include <errno.h>
+#if !defined(_WINDOWS)
+#include <pthread.h>
+#include <signal.h>
+#endif
+
 // Include Magic Lantern header files.
 #include <mle/mlErrno.h>
 #include <mle/mlFileio.h>
@@ -51,6 +58,90 @@
 #include "mle/AtkWire.h"
 #include "mle/AtkWired.h"    // I hate the fact that I use this class here
 #include "mle/AtkWireMsg.h"
+
+
+// Read all of length bytes, which a pipe may deliver in pieces. Returns the
+// number of bytes read, which is less than length if the other end closed, or
+// -1 on an error.
+static int readAll(int fd, void* buffer, int length)
+{
+    int total = 0;
+    while (total < length)
+	{
+		int len = mlRead(fd, ((char*) buffer) + total, length - total);
+		if (len == 0) break;
+		if (len < 0)
+		{
+			if (errno == EINTR) continue;
+			return(-1);
+		}
+		total += len;
+    }
+    return(total);
+}
+
+#if !defined(_WINDOWS)
+// A write to a pipe whose reader has closed raises SIGPIPE, which would end
+// the process. While an object of this class exists the signal is blocked in
+// this thread, so that the write only returns EPIPE. The signal that the write
+// raised is then taken, and the signal mask is restored. What the process does
+// with SIGPIPE is not changed.
+class BlockSigPipe
+{
+  public:
+    BlockSigPipe()
+	{
+		sigemptyset(&m_pipe);
+		sigaddset(&m_pipe, SIGPIPE);
+		// A signal that was pending before is not ours to take.
+		m_wasPending = isPending();
+		pthread_sigmask(SIG_BLOCK, &m_pipe, &m_old);
+    }
+
+    ~BlockSigPipe()
+	{
+		int error = errno;
+		if (!m_wasPending && isPending())
+		{
+			int sig;
+			sigwait(&m_pipe, &sig);
+		}
+		pthread_sigmask(SIG_SETMASK, &m_old, NULL);
+		errno = error;
+    }
+
+  private:
+    static bool isPending()
+	{
+		sigset_t pending;
+		sigpending(&pending);
+		return sigismember(&pending, SIGPIPE) == 1;
+    }
+
+    sigset_t m_pipe, m_old;
+    bool m_wasPending;
+};
+#endif
+
+// Write all of length bytes. Returns 0, or -1 on an error.
+static int writeAll(int fd, const void* buffer, int length)
+{
+#if !defined(_WINDOWS)
+    BlockSigPipe block;
+#endif
+    int total = 0;
+    while (total < length)
+	{
+		int len = mlWrite(fd, ((const char*) buffer) + total, length - total);
+		if (len < 0)
+		{
+			if (errno == EINTR) continue;
+			return(-1);
+		}
+		total += len;
+    }
+    return(0);
+}
 
 
 AtkWire::AtkWire(int readFD, int writeFD)
@@ -109,7 +200,7 @@ AtkWire::sendMsg(AtkWireMsg* msg)
     }
 
     // Write out msg header.
-    if (mlWrite(m_writeFD, msg->getStartAddress(), msg->getHeaderLength()) < 0)
+    if (writeAll(m_writeFD, msg->getStartAddress(), msg->getHeaderLength()) < 0)
 	{
 		printf("WIRE: Could not write header.  Errno: %d\n", g_mlErrno);
 		return(-3);
@@ -118,17 +209,10 @@ AtkWire::sendMsg(AtkWireMsg* msg)
     // Write out data.
     if (msg->getDataLength() > 0)
 	{
-		int wlen;
-		if ((wlen = mlWrite(m_writeFD, msg->m_msgData, msg->getDataLength())) < 0)
+		if (writeAll(m_writeFD, msg->m_msgData, msg->getDataLength()) < 0)
 		{
 			printf("WIRE: Could not write data.  Errno: %d\n", g_mlErrno);
 			return(-4);
-		}
-		if (wlen != msg->getDataLength())
-		{
-			printf("WIRE: write len != data len    %d, %d\n", wlen, 
-			   msg->getDataLength());
-			MLE_ASSERT(0);
 		}
     }
 
@@ -180,23 +264,24 @@ AtkWire::recvMsgFromFD()
     AtkWireMsg* msg = new AtkWireMsg();
 
     // Read msg header.
-    int len;
-    if ((len = mlRead(m_readFD, msg->getStartAddress(), msg->getHeaderLength())) < 0)
+    int len = readAll(m_readFD, msg->getStartAddress(), msg->getHeaderLength());
+    if (len < 0)
 	{
 		printf("WIRE: Could not read header.  Errno: %d\n", g_mlErrno);
 		delete msg;
 		return(NULL);
-    } else if (len == 0)
-	{
-//printf("WIRE: ZERO len in read:    %d\n", m_readFD);     
-		m_lostConnection = 1;
-		mlSetErrno(MLE_E_ATKLIB_CONNECTION_LOST);
-		delete msg;
-		return(NULL);
     } else if (len != msg->getHeaderLength())
 	{
-printf("WIRE: len != msgHeaderLen   %d, %d\n", len, msg->getHeaderLength());
-		MLE_ASSERT(0);
+		// The other end closed, between messages or in the header.
+		return(loseConnection(msg));
+    }
+    msg->m_msgName[MAX_MSG_NAME_LEN - 1] = 0;
+
+    // After a length that cannot be, the next message cannot be found.
+    if (msg->m_totalMsgLen < msg->getHeaderLength())
+	{
+		printf("WIRE: bad message length %d\n", msg->m_totalMsgLen);
+		return(loseConnection(msg));
     }
 
     // Allocate space.
@@ -205,24 +290,19 @@ printf("WIRE: len != msgHeaderLen   %d, %d\n", len, msg->getHeaderLength());
     // Read data
     if (msg->getDataLength() > 0)
 	{
-		for (int totalLen=0; totalLen <msg->getDataLength(); totalLen+=len)
+		if (!msg->m_msgData)
 		{
-			if ((len = mlRead(m_readFD, ((char*) msg->m_msgData)+totalLen, 
-				msg->getDataLength()-totalLen)) < 0)
-			{
-				printf("WIRE: could not read msg data.  Errno: %d\n", g_mlErrno);
-				delete msg;
-				return(NULL);
-			} else if (len == 0)
-			{
-				printf("ZERO len in read 2:    %d\n", m_readFD);     
-				exit(-1);
-				mlSetErrno(MLE_E_ATKLIB_CONNECTION_LOST);
-				m_lostConnection = 1;
-				delete msg;
-				return(NULL);
-			}
+			printf("WIRE: no memory for %d bytes of data\n", msg->getDataLength());
+			return(loseConnection(msg));
 		}
+		len = readAll(m_readFD, msg->m_msgData, msg->getDataLength());
+		if (len < 0)
+		{
+			printf("WIRE: could not read msg data.  Errno: %d\n", g_mlErrno);
+			delete msg;
+			return(NULL);
+		}
+		if (len != msg->getDataLength()) return(loseConnection(msg));
     }
 
 // printf("WIRE: Recved %s msg from %x object\n", msg->msgName, msg->destObj);
@@ -234,6 +314,15 @@ printf("\n");
 
     // Success.
     return(msg);
+}
+
+AtkWireMsg*
+AtkWire::loseConnection(AtkWireMsg* msg)
+{
+    m_lostConnection = 1;
+    mlSetErrno(MLE_E_ATKLIB_CONNECTION_LOST);
+    delete msg;
+    return(NULL);
 }
 
 AtkWireMsg* 

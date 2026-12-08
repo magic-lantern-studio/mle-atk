@@ -51,9 +51,6 @@ PipePair::PipePair(bool rawTool)
         perror("pipe");
         abort();
     }
-    // A write to a pipe whose reader is closed must be an error, not a signal.
-    signal(SIGPIPE, SIG_IGN);
-
     player = new AtkWire(toPlayer[0], toTool[1]);
     if (rawTool)
     {

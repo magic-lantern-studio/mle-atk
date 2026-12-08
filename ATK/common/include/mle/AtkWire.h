@@ -197,6 +197,11 @@ class MLE_ATK_API AtkWire
 	AtkWireMsg* m_tail;
 	/** Flag indicating whether network connection is lost. */
     int m_lostConnection;
+
+  private:
+
+    // Mark the connection as lost, free the partial message and return NULL.
+    AtkWireMsg* loseConnection(AtkWireMsg* msg);
 };
 
 #endif /* __ATK_WIRE_H_ */
