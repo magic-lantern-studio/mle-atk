@@ -61,6 +61,13 @@ extern "C" const char *__asan_default_options()
     return "allocator_may_return_null=1";
 }
 
+// For LeakSanitizer: the registry of wire functions lives as long as the
+// process.
+extern "C" const char *__lsan_default_suppressions()
+{
+    return "leak:AtkWireFunc::addToArray\nleak:AtkWireFunc::addToRecvArray\n";
+}
+
 static void fuzzDecoders(const uint8_t *data, size_t size)
 {
     if (size < 1)

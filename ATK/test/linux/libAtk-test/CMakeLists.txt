@@ -204,7 +204,7 @@ enable_testing()
 gtest_discover_tests(exampleProgram
   DISCOVERY_TIMEOUT 30
   PROPERTIES ENVIRONMENT
-    "MLE_ROOT=$ENV{MLE_ROOT};LD_LIBRARY_PATH=${ATK_LIB_DIR}:$ENV{MLE_ROOT}/lib;LSAN_OPTIONS=suppressions=${CMAKE_CURRENT_SOURCE_DIR}/fuzz/lsan.supp")
+    "MLE_ROOT=$ENV{MLE_ROOT};LD_LIBRARY_PATH=${ATK_LIB_DIR}:$ENV{MLE_ROOT}/lib")
 
 if (NOT ATKTEST_LIBFUZZER)
   file(GLOB FUZZ_SEEDS ${CMAKE_CURRENT_SOURCE_DIR}/fuzz/seeds/*)
@@ -212,7 +212,7 @@ if (NOT ATKTEST_LIBFUZZER)
   add_test(NAME fuzz-replay COMMAND fuzzAtk ${FUZZ_SEEDS})
   add_test(NAME fuzz-mutate COMMAND fuzzAtk -mutate=20000 -seed=1 ${FUZZ_SEEDS})
   set_tests_properties(fuzz-replay fuzz-mutate PROPERTIES TIMEOUT 600 ENVIRONMENT
-    "MLE_ROOT=$ENV{MLE_ROOT};LD_LIBRARY_PATH=${ATK_LIB_DIR}:$ENV{MLE_ROOT}/lib;LSAN_OPTIONS=suppressions=${CMAKE_CURRENT_SOURCE_DIR}/fuzz/lsan.supp")
+    "MLE_ROOT=$ENV{MLE_ROOT};LD_LIBRARY_PATH=${ATK_LIB_DIR}:$ENV{MLE_ROOT}/lib")
 endif()
 
 if (ATK_STAGE_TESTS)

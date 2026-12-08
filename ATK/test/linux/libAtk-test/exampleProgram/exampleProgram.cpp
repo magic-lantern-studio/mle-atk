@@ -37,6 +37,14 @@
 // Include Google Test header files.
 #include "gtest/gtest.h"
 
+// For LeakSanitizer: the registry of wire functions lives as long as the
+// process. Built in, because CMake before 4 does not pass more than one
+// variable to a test that gtest_discover_tests finds.
+extern "C" const char *__lsan_default_suppressions()
+{
+    return "leak:AtkWireFunc::addToArray\nleak:AtkWireFunc::addToRecvArray\n";
+}
+
 GTEST_API_ int main(int argc, char **argv)
 {
   printf("Running libmleatk Authoring Toolkit Google Unit Test\n");

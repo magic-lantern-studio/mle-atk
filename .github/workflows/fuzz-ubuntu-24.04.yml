@@ -79,8 +79,6 @@ jobs:
           cmake --build build/test --parallel 4 --target fuzzAtk
 
       - name: Fuzz
-        env:
-          LSAN_OPTIONS: suppressions=${{ github.workspace }}/ATK/test/linux/libAtk-test/fuzz/lsan.supp
         run: |
           export LD_LIBRARY_PATH="$MLE_ROOT/lib/rehearsal:$MLE_ROOT/lib"
           mkdir -p corpus-new crashes
