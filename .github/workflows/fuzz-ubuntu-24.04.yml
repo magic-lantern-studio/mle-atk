@@ -36,10 +36,8 @@ jobs:
 
       # The artifact of the build run that started this one (or of the newest
       # build, when started by hand), so that the ATK and the libraries it was
-      # built with are the ones that are tested, and the loaders library of the
-      # newest mle-loaders. gh does not overwrite a file, so the loaders are
-      # downloaded apart and only their library is copied.
-      - name: Download the ATK and the loaders
+      # built with are the ones that are tested.
+      - name: Download the ATK
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -47,11 +45,6 @@ jobs:
             --repo ${{ github.repository }} \
             --name mle-atk-ubuntu-24.04-Debug \
             --dir "$MLE_ROOT"
-          gh run download \
-            --repo magic-lantern-studio/mle-loaders \
-            --name mle-loaders-ubuntu-24.04-Debug \
-            --dir loaders
-          cp -a loaders/lib/rehearsal/libmlloaders* "$MLE_ROOT/lib/rehearsal"
           ls "$MLE_ROOT/lib/rehearsal"
 
       # A Debug library, so that assertions are on. It replaces the one of the

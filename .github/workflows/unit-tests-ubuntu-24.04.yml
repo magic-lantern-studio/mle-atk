@@ -46,7 +46,7 @@ jobs:
       # build, when started by hand), so that the ATK and the libraries it was
       # built with are the ones that are tested, and the loaders library of the
       # newest mle-loaders. gh does not overwrite a file, so the loaders are
-      # downloaded apart and only their library is copied.
+      # downloaded apart and only their library and header are copied.
       - name: Download the ATK and the loaders
         env:
           GH_TOKEN: ${{ github.token }}
@@ -61,6 +61,7 @@ jobs:
             --name mle-loaders-ubuntu-24.04-${{ matrix.build_type }} \
             --dir loaders
           cp -a loaders/lib/rehearsal/libmlloaders* "$MLE_ROOT/lib/rehearsal"
+          cp -a loaders/include/mle/mlLoaders.h "$MLE_ROOT/include/mle"
           ls "$MLE_ROOT/lib/rehearsal"
 
       # The ATK is built with the parts up to the sets; only the stage module

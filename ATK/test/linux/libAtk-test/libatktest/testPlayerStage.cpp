@@ -61,10 +61,37 @@
 #include "mle/ivstage.h"
 #include "mle/AtkWireMsg.h"
 #include "mle/MlePlayer.h"
+#include "mle/mlLoaders.h"
+#include "mle/MleLoader.h"
+#include "mle/DwpGroup.h"
+#include "mle/DwpScene.h"
+#include "mle/DwpMediaRef.h"
+#include "mle/DwpSet.h"
+#include "mle/player.h"
 #include "messages.h"
 
-// What the loaders ask the tool through, as a title sets it.
-extern MlePlayer *_mlPlayer;
+// What the loaders ask the tool through, as the rehearsal player sets it.
+static MlePlayer *g_toolPlayer = NULL;
+
+static MleDwpItem *askGroup(const char *name)
+{
+    return g_toolPlayer->sendGetWorkprintGroup(name);
+}
+
+static MleDwpItem *askScene(const char *name)
+{
+    return g_toolPlayer->sendGetWorkprintScene(name);
+}
+
+static MleDwpItem *askMediaRef(const char *name)
+{
+    return g_toolPlayer->sendGetWorkprintMediaRef(name);
+}
+
+static MleDwpItem *askSet(const char *name)
+{
+    return g_toolPlayer->sendGetWorkprintSet(name);
+}
 
 // An actor with one property, to be loaded, watched and unloaded.
 class CountActor : public MleActor
@@ -468,13 +495,17 @@ TEST_F(PlayerStageDisplayTest, MovingToTheTargetWithoutASelectionDoesNothing)
 TEST_F(PlayerStageDisplayTest, MessagesInARandomOrder)
 {
     // The tool reads the replies, and answers what the player asks of it.
-    std::thread tool([this] {
+    // The sets that the loaders asked the tool for.
+    int setsAsked = 0;
+    std::thread tool([this, &setsAsked] {
         const std::string replies[] = { "", "no workprint",
             std::string(kHeader) + "( Set",
             std::string(kHeader) + "( Set loaded Mle3dSet )\n" };
         unsigned asked = 0;
         while (AtkWireMsg *msg = pipes.tool->recvMsg())
         {
+            if (!strcmp(msg->m_msgName, "GetSet"))
+                setsAsked++;
             if (msg->isSyncMsg())
             {
                 const std::string &r = replies[asked++ % 4];
@@ -484,7 +515,13 @@ TEST_F(PlayerStageDisplayTest, MessagesInARandomOrder)
             delete msg;
         }
     });
-    _mlPlayer = player;
+    g_toolPlayer = player;
+    mlLoadersInit();
+    mlInitPlayer();
+    mlAddGetWorkprintGroup(askGroup);
+    mlAddGetWorkprintScene(askScene);
+    mlAddGetWorkprintMediaRef(askMediaRef);
+    mlAddGetWorkprintSet(askSet);
 
     const std::string group = std::string(kHeader) +
         "( Group group MleGroup ( Actor one CountActor )"
@@ -549,10 +586,13 @@ TEST_F(PlayerStageDisplayTest, MessagesInARandomOrder)
     }
 
     // Closing the wire of the player ends the tool.
-    _mlPlayer = NULL;
+    mlClosePlayer();
+    mlSetLoader(NULL);
+    g_toolPlayer = NULL;
     delete player;
     player = NULL;
     tool.join();
+    EXPECT_GT(setsAsked, 0);
 }
 
 }  // namespace

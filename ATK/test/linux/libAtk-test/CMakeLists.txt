@@ -67,10 +67,10 @@ else()
 endif()
 
 # libmleatk, and the libraries that its undefined symbols need: the Runtime
-# Engine and the loaders (in lib/rehearsal) and the Core libraries (in lib).
-foreach(lib mleatk mlert mlloaders dwp mlmath mlutil)
+# Engine (in lib/rehearsal) and the Core libraries (in lib).
+foreach(lib mleatk mlert dwp mlmath mlutil)
   string(TOUPPER ${lib} upper)
-  if (lib MATCHES "^(mleatk|mlert|mlloaders)$")
+  if (lib MATCHES "^(mleatk|mlert)$")
     set(hint ${ATK_LIB_DIR})
   else()
     set(hint $ENV{MLE_ROOT}/lib)
@@ -78,7 +78,7 @@ foreach(lib mleatk mlert mlloaders dwp mlmath mlutil)
   find_library(${upper}_LIBRARY NAMES ${lib}${ATK_POSTFIX} HINTS ${hint} NO_DEFAULT_PATH)
   if (NOT ${upper}_LIBRARY)
     message(FATAL_ERROR "Could not find lib${lib}${ATK_POSTFIX} in ${hint}. "
-      "Install mle-core-util, mle-core-math, mle-core-dwp, mle-core-mlert, mle-loaders and mle-atk into MLE_ROOT first.")
+      "Install mle-core-util, mle-core-math, mle-core-dwp, mle-core-mlert and mle-atk into MLE_ROOT first.")
   endif()
   message(STATUS "Using ${${upper}_LIBRARY}")
   list(APPEND ATK_LIBRARIES ${${upper}_LIBRARY})
@@ -144,6 +144,9 @@ if (ATK_STAGE_TESTS)
   find_library(XM_LIBRARY NAMES Xm REQUIRED)
   find_path(COIN_INCLUDE_DIR Inventor/SoDB.h REQUIRED)
   find_path(SOXT_INCLUDE_DIR Inventor/Xt/SoXt.h REQUIRED)
+  # The tests load through the tool, with the loaders of mle-loaders.
+  find_library(MLLOADERS_LIBRARY NAMES mlloaders${ATK_POSTFIX}
+    HINTS ${ATK_LIB_DIR} NO_DEFAULT_PATH REQUIRED)
   foreach(part Mle3dRole Mle2dRole Mle3dColorMapMediaRef Mle3dModelMediaRef
       Mle3dTextureMapMediaRef Mle3dSet Mle2dSet MleIvStage)
     list(APPEND PARTS_LIBRARIES -l:${part}${ATK_POSTFIX}.so)
@@ -162,6 +165,7 @@ if (ATK_STAGE_TESTS)
   target_link_options(stageProgram PRIVATE -Wl,--no-as-needed -L${ATK_LIB_DIR})
   target_link_libraries(stageProgram
     ${PARTS_LIBRARIES}
+    ${MLLOADERS_LIBRARY}
     ${ATK_LIBRARIES}
     ${SOXT_LIBRARY}
     ${COIN_LIBRARY}
