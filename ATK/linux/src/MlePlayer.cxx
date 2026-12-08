@@ -43,6 +43,7 @@
 
 #if defined(__linux__) || defined (__APPLE__)
 #include <memory>
+#include <vector>
 #include <signal.h>
 #if defined(MLE_QT)
 #include <QWindow>
@@ -1592,10 +1593,18 @@ void
 MlePlayer::recvPick(char* setName, int x, int y)
 {
     // Locate set.
-    if (!setName) return;
+    if (!setName)
+    {
+        m_wire->sendMsg(m_objID, REPLY_MSG_NAME);
+        return;
+    }
     MleDwpStrKeyDict *setInstances = MleSet::getInstanceRegistry();
     MleSet* set = (MleSet*) setInstances->find(setName);
-    if (!set) return;
+    if (!set)
+    {
+        m_wire->sendMsg(m_objID, REPLY_MSG_NAME);
+        return;
+    }
 
 	MLE_DEBUG_CAT("ATK",
 		printf("RECVPICK: fname: %s, x: %d,  y %d\n", setName, x, y);
@@ -1663,25 +1672,26 @@ MlePlayer::recvSetCamera(char* setName, char* cameraName)
 /*****************************************************************************
 * Loading/Unloading a group
 *****************************************************************************/
+// Reads the workprint that a message carries; NULL if it is not one.
+static MleDwpItem *readWorkprint(void *data)
+{
+    MleDwpInput in;
+    if (in.setBuffer((char*) data) != 0)
+        return NULL;
+    // A DSOFile specification in the workprint loads its DSO.
+    MleDwpDSOFile::setLoadOnSet(1);
+    MleDwpItem *items = MleDwpItem::readAll(&in);
+    MleDwpDSOFile::setLoadOnSet(0);
+    return items;
+}
+
 void
 MlePlayer::recvLoadGroup(void* data)
 {
     //mlLoadGroup(groupName, NULL, NULL);
 
     // Create an input object - read objects into it
-    MleDwpInput in;
-    in.setBuffer((char*) data);
-
-    // Before we read, we need to activate DSO loading if a DSOFile
-    //   specification comes in.
-    // XXX - why don't we just have DSO loading active all the time?
-    MleDwpDSOFile::setLoadOnSet(1);
-
-    // Now read the input buffer.
-    MleDwpItem* items = MleDwpItem::readAll(&in);
-
-    // and deactivate DSO loading.
-    MleDwpDSOFile::setLoadOnSet(0);
+    MleDwpItem* items = readWorkprint(data);
 
     if (!items)
 	{
@@ -1712,10 +1722,10 @@ MlePlayer::recvLoadGroup(void* data)
     // to find the group and load it. The actordef we ignore - it's found
     // because its in the tree w/the group!
     MleDwpFinder finder(MleDwpGroup::typeId);
-    MleDwpGroup *wpGroup = (MleDwpGroup *) finder.find(items);
-    if (wpGroup)
-	{
-        MleGroup *group = mlLoadGroup((MleDwpGroup*) wpGroup);
+    MleDwpGroup *wpGroup = items ? (MleDwpGroup *) finder.find(items) : NULL;
+    MleGroup *group = wpGroup ? mlLoadGroup(wpGroup) : NULL;
+    if (group)
+    {
 		createLoadGroupRetMsg(m, (MleDwpGroup*) wpGroup, group);
 
 	// Which scene to add this group to in the player?  
@@ -1782,7 +1792,8 @@ MlePlayer::recvUnloadActor(char* actorName)
     // Before deleting actor, remove its manip, if any; since
     // tools requested actor unloading, don't do callback (FALSE).
     MLE_ASSERT(MleStage::g_theStage);
-    MleStage::g_theStage->deactivateManipulator(actor, FALSE);
+    if (MleStage::g_theStage->getEditing())
+        MleStage::g_theStage->deactivateManipulator(actor, FALSE);
 
     // Believe that we can only receive unload messages pertaining
     // to actors visible in the current scene, though the actor might
@@ -1834,31 +1845,23 @@ MlePlayer::recvUnloadActor(char* actorName)
 void
 MlePlayer::recvUnloadGroup(char* groupName)
 {
-	// Find Group.
-	MleScene *s = NULL;
-	MleGroup *g = NULL;
+    MleGroup *g = (MleGroup *) MleGroup::getInstanceRegistry()->find(groupName);
+    if (!g) return;
 
-	// Keep trying until we find a group, then unload it.
-	if (NULL == g && NULL != (s = MleScene::getCurrentScene()))
-	{
-		g = s->find(groupName);
-	}
-	if (NULL == g && NULL != (s = MleScene::getGlobalScene()))
-	{
-		g = s->find(groupName);
-	}
+    // No manipulator may remain on its actors.
+    MLE_ASSERT(MleStage::g_theStage);
+    if (MleStage::g_theStage->getEditing())
+        for (int i = 0; i < g->getSize(); i++)
+            if ((*g)[i])
+                MleStage::g_theStage->deactivateManipulator((*g)[i], FALSE);
 
-	if (NULL != g)
-	{
-		int index = s->find(g);
-		if (-1 != index)
-		{
-			delete (*s)[index];
-			(*s)[index] = NULL;
-		}
-	}
+    // Take it out of the scene that has it.
+    MleScene *scenes[2] =
+        { MleScene::getCurrentScene(), MleScene::getGlobalScene() };
+    for (MleScene *s : scenes)
+        if (s) s->clear(g);
 
-	// Else it didn\'t exist in the first place.
+    delete g;
 }
 
 /*****************************************************************************
@@ -1870,19 +1873,7 @@ MlePlayer::recvLoadScene(void* data)
     //mlLoadScene(sceneName);
 
     // Create an input object - read objects into it.
-    MleDwpInput in;
-    in.setBuffer((char*) data);
-
-    // Before we read, we need to activate DSO loading if a DSOFile
-    //   specification comes in.
-    // XXX - why don't we just have DSO loading active all the time?
-    MleDwpDSOFile::setLoadOnSet(1);
-
-    // Now read the input buffer.
-    MleDwpItem* items = MleDwpItem::readAll(&in);
-
-    // and deactivate DSO loading.
-    MleDwpDSOFile::setLoadOnSet(0);
+    MleDwpItem* items = readWorkprint(data);
 
     if (!items)
 	{
@@ -1909,7 +1900,7 @@ MlePlayer::recvLoadScene(void* data)
     AtkWireMsg* m = new AtkWireMsg(m_objID, REPLY_MSG_NAME);
 
     MleDwpFinder finder(MleDwpScene::typeId);
-    MleDwpScene *wpScene = (MleDwpScene *) finder.find(items);
+    MleDwpScene *wpScene = items ? (MleDwpScene *) finder.find(items) : NULL;
     if (wpScene)
 	{
 	    // Logic is to call the global scene (manager scene)
@@ -1958,19 +1949,7 @@ MlePlayer::recvLoadBootScene(void* data)
     //mlLoadBootScene(workprint);
 
     // Create an input object - read objects into it.
-    MleDwpInput in;
-    in.setBuffer((char*) data);
-
-    // before we read, we need to activate DSO loading if a DSOFile
-    //   specification comes in
-    // XXX - why don't we just have DSO loading active all the time?
-    MleDwpDSOFile::setLoadOnSet(1);
-
-    // Now read the input buffer
-    MleDwpItem* items = MleDwpItem::readAll(&in);
-
-    // and deactivate DSO loading.
-    MleDwpDSOFile::setLoadOnSet(0);
+    MleDwpItem* items = readWorkprint(data);
 
     if (!items)
 	{
@@ -1997,7 +1976,7 @@ MlePlayer::recvLoadBootScene(void* data)
     AtkWireMsg* m = new AtkWireMsg(m_objID, REPLY_MSG_NAME);
 
     MleDwpFinder finder(MleDwpScene::typeId);
-    MleDwpScene *wpScene = (MleDwpScene *) finder.find(items);
+    MleDwpScene *wpScene = items ? (MleDwpScene *) finder.find(items) : NULL;
 
     if (wpScene)
 	{
@@ -2034,7 +2013,7 @@ MlePlayer::recvUnloadScene(char* sceneName)
 
 	if (NULL != (s = MleScene::getCurrentScene()))
 	{
-		if (!strcmp(s->getName(), sceneName))
+		if (s->getName() && !strcmp(s->getName(), sceneName))
 		{
 			MleScene::deleteCurrentScene();
 			return;
@@ -2042,7 +2021,7 @@ MlePlayer::recvUnloadScene(char* sceneName)
 	}
 	if (NULL != (s = MleScene::getGlobalScene()))
 	{
-		if (!strcmp(s->getName(), sceneName))
+		if (s->getName() && !strcmp(s->getName(), sceneName))
 		{
 			MleScene::clearGlobalScene();
 			delete s;
@@ -2065,7 +2044,8 @@ MlePlayer::recvActivateManip(char* actorName)
     }
 
     MLE_ASSERT(MleStage::g_theStage);
-    MleStage::g_theStage->activateManipulator(actor);
+    if (MleStage::g_theStage->getEditing())
+        MleStage::g_theStage->activateManipulator(actor);
 }
 
 void
@@ -2081,7 +2061,8 @@ MlePlayer::recvDeactivateManip(char* actorName)
     }
 
     MLE_ASSERT(MleStage::g_theStage);
-    MleStage::g_theStage->deactivateManipulator(actor);
+    if (MleStage::g_theStage->getEditing())
+        MleStage::g_theStage->deactivateManipulator(actor);
 }
 
 /*****************************************************************************
@@ -2100,9 +2081,7 @@ void
 MlePlayer::recvWorkprintItem(void* data)
 {
     // Create an input object - read objects into it.
-    MleDwpInput in;
-    in.setBuffer((char*) data);
-    MleDwpItem* item = MleDwpItem::readAll(&in);
+    MleDwpItem* item = readWorkprint(data);
 
     if (!item)
 	{
@@ -2114,8 +2093,8 @@ MlePlayer::recvWorkprintItem(void* data)
     //   switch on the (should be single) child.
     MleDwpItem *child = item->getFirstChild();
 
-    if ( 0 )
-		;
+    if ( !child )
+        printf("PLAYER: empty workprint item.\n");
     else if ( child->getTypeId() == MleDwpDSOFile::typeId )
     {
 		// Load the DSO.
@@ -2804,22 +2783,32 @@ void
 MlePlayer::recvGetRenderMode(char* setName, char* actorName)
 {
     // Get Set.
-    if (!setName) return;
+    if (!setName)
+    {
+        m_wire->sendMsg(m_objID, REPLY_MSG_NAME);
+        return;
+    }
     MleDwpStrKeyDict *setInstances = MleSet::getInstanceRegistry();
     MleSet* set = (MleSet*) setInstances->find(setName);
     if (!set)
 	{
 		printf("MlePlayer::recvGetRenderMode: Could not find Set named: %s\n", setName);
+		m_wire->sendMsg(m_objID, REPLY_MSG_NAME);
 		return;
     }
 
     // Get actor.
-    if (!actorName) return;
+    if (!actorName)
+    {
+        m_wire->sendMsg(m_objID, REPLY_MSG_NAME);
+        return;
+    }
     MleDwpStrKeyDict* actorInstances = MleActor::getInstanceRegistry();
     MleActor* actor = (MleActor*) actorInstances->find(actorName);
     if (!actor)
 	{
 		printf("MlePlayer::recvGetRenderMode: Could not find actor named: %s\n", actorName);
+		m_wire->sendMsg(m_objID, REPLY_MSG_NAME);
 		return;
     }
 
@@ -2864,14 +2853,12 @@ MlePlayer::recvGetSets(int /*x*/, int /*y*/)
     MleDwpStrKeyDict * setRegistry;
     MleDwpDictIter * iterator;
     MleSet * set;
-    char ** setNames;
-    unsigned int	i;
+    std::vector<const char *> setNames;
 
     // Iterate set registry searching for hits on sets.
     setRegistry = MleSet::getInstanceRegistry();
-    setNames = new char*[100 /*setRegistry->getLength()*/];
     iterator = new MleDwpDictIter(*setRegistry);
-    for (i = 0; iterator->getKey() != NULL; iterator->next(), i++)
+    for (; iterator->getKey() != NULL; iterator->next())
 	{
         set = ((MleSet *) iterator->getValue());
 		MLE_ASSERT(set != NULL);
@@ -2879,16 +2866,15 @@ MlePlayer::recvGetSets(int /*x*/, int /*y*/)
 		// XXX - should compare X-Y location to set dimensions, but
 		// XXX - coordinate system for set dimensions not yet defined
 		// XXX - just return all sets for now
-		setNames[i] = set->getName();
+		setNames.push_back(set->getName());
     }
-    setNames[i] = (char *)""; // Terminator needed?
+    setNames.push_back(""); // The list ends with an empty name.
     delete iterator;
 
     AtkWireMsg* msg = new AtkWireMsg(m_objID, REPLY_MSG_NAME);
-    msg->addParam((const char**)setNames);
+    msg->addParam(setNames.data());
     m_wire->sendMsg(msg);
     delete msg;
-    delete setNames;
 }
 
 /*****************************************************************************
@@ -3667,6 +3653,16 @@ int MlePlayer::getPropInfo(MleActor *actor, const char *property, void **data,
 	return(0);
 }
 
+// Whether the actor still exists; it is not dereferenced.
+static bool isLoaded(const MleActor *actor)
+{
+    for (MleDwpDictIter iter(*MleActor::getInstanceRegistry());
+         iter.getKey() != NULL; iter.next())
+        if (iter.getValue() == actor)
+            return true;
+    return false;
+}
+
 void MlePlayer::notifyPropChanged(void)
 {
     int length;
@@ -3674,6 +3670,14 @@ void MlePlayer::notifyPropChanged(void)
     for (int i = 0; i < m_propArray.getLength(); i++)
 	{
         MlePropStruct *current = m_propArray[i];
+		if (!isLoaded(current->m_actor))
+		{
+			m_propArray.remove(i--);
+			mlFree(current->m_property);
+			mlFree(current->m_data);
+			delete current;
+			continue;
+		}
 		void *value = NULL;
 		if (getPropInfo(current->m_actor, current->m_property, &value,
 				length) != 0)

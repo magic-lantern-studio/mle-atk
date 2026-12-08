@@ -4,7 +4,8 @@ name: Unit Tests (Ubuntu 24.04)
 # build type, after the Ubuntu build has completed successfully, against the
 # ATK built by that run (its artifact has the mle-parts libraries, which have
 # the Core libraries and the Runtime Engine, and the ATK) and the newest
-# mle-loaders.
+# mle-loaders. The tests of the stage run under Xvfb, with the stage module and
+# the Coin and SoXt of the newest mle-parts.
 on:
   workflow_run:
     workflows: [ "Continuous Integration Build (Ubuntu 24.04)" ]
@@ -14,6 +15,8 @@ on:
 
 env:
   MLE_ROOT: ${{ github.workspace }}/MagicLantern
+  COIN_ROOT: ${{ github.workspace }}/coin_install
+  SOXT_ROOT: ${{ github.workspace }}/soxt_install
 
 jobs:
   unit-tests:
@@ -32,10 +35,12 @@ jobs:
         with:
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
 
+      # xvfb gives the tests of the stage a display.
       - name: Install dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y build-essential cmake libgtest-dev libx11-dev libxt-dev
+          sudo apt-get install -y build-essential cmake libgtest-dev freeglut3-dev libfreeimage-dev \
+            libx11-dev libxt-dev libxmu-dev libxi-dev libxpm-dev libmotif-dev xvfb
 
       # The artifact of the build run that started this one (or of the newest
       # build, when started by hand), so that the ATK and the libraries it was
@@ -58,12 +63,29 @@ jobs:
           cp -a loaders/lib/rehearsal/libmlloaders* "$MLE_ROOT/lib/rehearsal"
           ls "$MLE_ROOT/lib/rehearsal"
 
+      # The ATK is built with the parts up to the sets; only the stage module
+      # is taken from the stages artifact.
+      - name: Download the stage and Coin and SoXt
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download \
+            --repo magic-lantern-studio/mle-parts \
+            --name mle-parts-stages-ubuntu-24.04-${{ matrix.build_type }} \
+            --dir stages
+          cp -a stages/lib/rehearsal/MleIvStage* "$MLE_ROOT/lib/rehearsal"
+          gh run download \
+            --repo magic-lantern-studio/mle-parts \
+            --name coin-soxt-ubuntu-24.04 \
+            --dir .
+
       - name: Build unit tests
         run: |
           cmake -S ATK/test/linux/libAtk-test -B build/test -G "Unix Makefiles" \
             -DCMAKE_BUILD_TYPE=${{ matrix.build_type }} \
-            -DCMAKE_PREFIX_PATH="$MLE_ROOT"
+            -DATK_STAGE_TESTS=ON \
+            -DCMAKE_PREFIX_PATH="$MLE_ROOT;$COIN_ROOT;$SOXT_ROOT"
           cmake --build build/test --parallel 4
 
       - name: Run unit tests
-        run: ctest --test-dir build/test --output-on-failure
+        run: xvfb-run -a ctest --test-dir build/test --output-on-failure

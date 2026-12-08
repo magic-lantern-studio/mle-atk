@@ -129,12 +129,66 @@ endforeach()
 target_compile_definitions(exampleProgram PRIVATE
   ATK_TEST_PLUGIN_DIR="${ATK_PLUGIN_DIR}")
 
+# The tests of the stage (PlayerStageDisplayTest) are a program of their own:
+# they need Coin, SoXt, the stage and sets of mle-parts, and a display (Xvfb in
+# CI). The modules of mle-parts have no soname, no lib prefix and no postfix
+# that find_library knows: they are linked by file name, as the player is.
+option(ATK_STAGE_TESTS "Build the tests that need a stage and a display" OFF)
+if (ATK_STAGE_TESTS)
+  find_library(COIN_LIBRARY NAMES Coin REQUIRED)
+  find_library(SOXT_LIBRARY NAMES SoXt REQUIRED)
+  find_library(FREEIMAGE_LIBRARY NAMES freeimage REQUIRED)
+  find_library(XT_LIBRARY NAMES Xt REQUIRED)
+  # Motif must be loaded before Xt, or SoXt fails with an X error.
+  find_library(XM_LIBRARY NAMES Xm REQUIRED)
+  find_path(COIN_INCLUDE_DIR Inventor/SoDB.h REQUIRED)
+  find_path(SOXT_INCLUDE_DIR Inventor/Xt/SoXt.h REQUIRED)
+  foreach(part Mle3dRole Mle2dRole Mle3dColorMapMediaRef Mle3dModelMediaRef
+      Mle3dTextureMapMediaRef Mle3dSet Mle2dSet MleIvStage)
+    list(APPEND PARTS_LIBRARIES -l:${part}${ATK_POSTFIX}.so)
+  endforeach()
+
+  add_executable(stageProgram exampleProgram/exampleProgram.cpp
+    libatktest/fixtures.cpp libatktest/testPlayerStage.cpp)
+  target_include_directories(stageProgram PRIVATE
+    libatktest
+    $ENV{MLE_ROOT}/include
+    ${COIN_INCLUDE_DIR}
+    ${SOXT_INCLUDE_DIR}
+    $<TARGET_PROPERTY:GTest::gtest,INTERFACE_INCLUDE_DIRECTORIES>)
+  target_compile_definitions(stageProgram PRIVATE
+    MLE_NOT_IVSTAGE_DLL MLE_INTERNAL ML_MATH_DEBUG=0 ML_FIXED_POINT=0)
+  target_link_options(stageProgram PRIVATE -Wl,--no-as-needed -L${ATK_LIB_DIR})
+  target_link_libraries(stageProgram
+    ${PARTS_LIBRARIES}
+    ${ATK_LIBRARIES}
+    ${SOXT_LIBRARY}
+    ${COIN_LIBRARY}
+    ${FREEIMAGE_LIBRARY}
+    ${XM_LIBRARY}
+    ${XT_LIBRARY}
+    ${X11_X11_LIB}
+    GTest::gtest
+    ${CMAKE_DL_LIBS}
+    Threads::Threads)
+endif()
+
 # Register each test with ctest, so a failure is reported for the test that
-# failed and tests can be selected with "ctest -R". A test of the stage, in
-# later phases, has Display in the name of its fixture (ctest -E Display).
+# failed and tests can be selected with "ctest -R". A test of the stage has
+# Display in the name of its fixture (ctest -E Display).
 include(GoogleTest)
 enable_testing()
 gtest_discover_tests(exampleProgram
   DISCOVERY_TIMEOUT 30
   PROPERTIES ENVIRONMENT
     "MLE_ROOT=$ENV{MLE_ROOT};LD_LIBRARY_PATH=${ATK_LIB_DIR}:$ENV{MLE_ROOT}/lib")
+
+if (ATK_STAGE_TESTS)
+  get_filename_component(COIN_LIB_DIR ${COIN_LIBRARY} DIRECTORY)
+  get_filename_component(SOXT_LIB_DIR ${SOXT_LIBRARY} DIRECTORY)
+  # A reply that never comes fails the test.
+  gtest_discover_tests(stageProgram
+    DISCOVERY_TIMEOUT 30
+    PROPERTIES TIMEOUT 60 ENVIRONMENT
+      "MLE_ROOT=$ENV{MLE_ROOT};LD_LIBRARY_PATH=${ATK_LIB_DIR}:$ENV{MLE_ROOT}/lib:${COIN_LIB_DIR}:${SOXT_LIB_DIR}")
+endif()
