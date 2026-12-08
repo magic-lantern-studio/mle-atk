@@ -56,6 +56,7 @@
 AtkWireMsg::AtkWireMsg(void* destObj, const char* msgName, int waitForReply, 
 	void* msgData, int msgDataLen)
 {
+    memset(this->m_msgName, 0, MAX_MSG_NAME_LEN);
     if (msgName) strncpy(this->m_msgName, msgName, MAX_MSG_NAME_LEN);
     this->m_msgName[MAX_MSG_NAME_LEN - 1] = 0;
     this->m_waitForReply = waitForReply;
@@ -64,7 +65,8 @@ AtkWireMsg::AtkWireMsg(void* destObj, const char* msgName, int waitForReply,
     // Copy data - note that this is a little controversial since you must
     // allocate a data slot just to send a msg.
     this->m_msgData = 0;
-    if (msgData && msgDataLen > 0)
+    if (!msgData || msgDataLen < 0) msgDataLen = 0;
+    if (msgDataLen > 0)
 	{
 		this->m_msgData = mlMalloc(msgDataLen);
 		//bcopy(msgData, this->msgData, msgDataLen);
@@ -98,7 +100,8 @@ AtkWireMsg::setMsgName(const char* name)
     MLE_ASSERT(name);
     MLE_ASSERT(strlen(name) < MAX_MSG_NAME_LEN);
 
-    strcpy(m_msgName, name);
+    strncpy(m_msgName, name, MAX_MSG_NAME_LEN - 1);
+    m_msgName[MAX_MSG_NAME_LEN - 1] = 0;
 }
 
 void
@@ -184,13 +187,16 @@ AtkWireMsg::addParam(const char* s)
 void 
 AtkWireMsg::addParam(void* data, int len)
 {
-    if (!data || !len) return;
+    // An empty block is sent with a length of 0, so that the receiver reads
+    // what follows from the right place.
+    if (!data || len < 0) len = 0;
     m_totalMsgLen += len + sizeof(int);
     m_msgData = mlRealloc(m_msgData, getDataLength());
     //bcopy(&len, ((char*) msgData) + getDataLength()-len-sizeof(int), sizeof(int));
     //bcopy(data, ((char*) msgData) + getDataLength() - len, len);
 	memcpy(((char*) m_msgData) + getDataLength()-len-sizeof(int), &len, sizeof(int));
-    memcpy(((char*) m_msgData) + getDataLength() - len, data, len);
+    if (len > 0)
+        memcpy(((char*) m_msgData) + getDataLength() - len, data, len);
 }
 
 // NOTE: This is important to be pass by value (&xform) because
@@ -252,54 +258,75 @@ AtkWireMsg::resetParam()
 int 
 AtkWireMsg::getParam(int &i)
 {
-    if (m_curParamOffset + sizeof(int) > (unsigned int) getDataLength())
+    if (remaining() < (int) sizeof(int))
 	{
 		printf("WM: getParam (int) error curParamOffset: %d  dataLength: %d\n",
 			 m_curParamOffset, getDataLength());
 		return(-1);
     }
+    
     //bcopy(((char*) msgData) + curParamOffset, &i, sizeof(int));
 	memcpy(&i, ((char*) m_msgData) + m_curParamOffset, sizeof(int));
     m_curParamOffset += sizeof(int);
     return(0);
 }
 
+// The length of the string at p, or -1 if it does not end within max bytes.
+static int stringLength(const char* p, int max)
+{
+    if (max <= 0) return -1;
+    const char* end = (const char*) memchr(p, 0, max);
+    return end ? (int) (end - p) : -1;
+}
+
+// The caller's buffer must hold the string: its size is not known here.
 int 
 AtkWireMsg::getParam(char* s)
 {
-    strcpy(s, ((char*) m_msgData) + m_curParamOffset);
-    if (m_curParamOffset + strlen(s) + 1 > (unsigned int) getDataLength())
+    int len = (remaining() > 0) ?
+		stringLength(((char*) m_msgData) + m_curParamOffset, remaining()) : -1;
+    if (len < 0)
 	{
-        printf("WM: getParam (char*) error curParamOffset: %d  str: %s, %zu  dataLength: %d\n",
-			 m_curParamOffset, s, strlen(s), getDataLength());
+        printf("WM: getParam (char*) error curParamOffset: %d  dataLength: %d\n",
+			 m_curParamOffset, getDataLength());
+		s[0] = 0;
 		return(-1);
     }
-    m_curParamOffset += strlen(s)+1;
+    memcpy(s, ((char*) m_msgData) + m_curParamOffset, len + 1);
+    m_curParamOffset += len + 1;
     return(0);
 }
 
 int 
 AtkWireMsg::getParam(void* &data, int& len)
 {
-    if (m_curParamOffset + sizeof(int) > (unsigned int) getDataLength())
+    data = NULL;
+    // Get length.
+    if (remaining() < (int) sizeof(int))
 	{
 		printf("WM: getParam (void*) error curParamOffset: %d  dataLength: %d\n",
 			 m_curParamOffset, getDataLength());
 		return(-1);
     }
+
     //bcopy(((char*) msgData) + curParamOffset, &len, sizeof(int));
 	memcpy(&len, ((char*) m_msgData) + m_curParamOffset, sizeof(int));
     m_curParamOffset += sizeof(int);
 
-    data = NULL;
+    // Check for 0 length data.
     if (len <= 0) return -1;
-    data = mlMalloc(len);
-    if (m_curParamOffset + len > getDataLength())
+
+    // Get data.
+    if (len > remaining())
 	{
 		printf("WM: getParam (void*) error curParamOffset: %d  len: %d  dataLength: %d\n",
 			 m_curParamOffset, len, getDataLength());
 		return(-1);
     }
+
+    // Allocate space for data.
+    data = mlMalloc(len);
+    
     //bcopy(((char*) msgData) + curParamOffset, data, len);
 	memcpy(data, ((char*) m_msgData) + m_curParamOffset, len);
     m_curParamOffset += len;
@@ -310,18 +337,24 @@ int
 AtkWireMsg::getParam(void* data)
 {
     int len;
-    if (m_curParamOffset + sizeof(int) > (unsigned int) getDataLength())
+
+    // Get length.
+    if (remaining() < (int) sizeof(int))
 	{
 		printf("WM: getParam (void*) error curParamOffset: %d  dataLength: %d\n",
 			 m_curParamOffset, getDataLength());
 		return(-1);
     }
+
     //bcopy(((char*) msgData) + curParamOffset, &len, sizeof(int));
 	memcpy(&len, ((char*) m_msgData) + m_curParamOffset, sizeof(int));
     m_curParamOffset += sizeof(int);
 
+    // Check for 0 length data.
     if (len <= 0) return -1;
-    if (m_curParamOffset + len > getDataLength())
+
+    // Get data.
+    if (len > remaining())
 	{
 		printf("WM: getParam (void*) error curParamOffset: %d  len: %d  dataLength: %d\n",
 			 m_curParamOffset, len, getDataLength());
@@ -333,57 +366,61 @@ AtkWireMsg::getParam(void* data)
     return(len);
 }
 
-// NOTE: This is important to be pass by value (&xform) because
-// otherwise a caller can mistakenly pass a MlTransform, which will
-// get cast to a float [], which is same as float*, and will run a
-// wrong version of getParam()!
-
 int
 AtkWireMsg::getParam(MlTransform &t)
 {
     int len = sizeof(MlTransform);
 
-    if (m_curParamOffset + len > getDataLength())
+    if (remaining() < len)
 	{
 		printf("WM: getParam (FwTransform*) error curParamOffset: %d  len: %d  dataLength: %d\n",
 			 m_curParamOffset, len, getDataLength());
 		return(-1);
     }
+    
     //bcopy(((char*) msgData) + curParamOffset, &t, len);
 	memcpy(&t, ((char*) m_msgData) + m_curParamOffset, len);
     m_curParamOffset += len;
     return(len);
 }
 
-// Caller frees strArray.
 int 
 AtkWireMsg::getParam(char*** strArray)
 {
-    // Find number and length.
-    char* p= ((char*) m_msgData) + m_curParamOffset;
-    int len = 0, numStrs = 0;
-    for (; *p;  numStrs++,p += strlen(p)+1) len += strlen(p)+1;
+    *strArray = NULL;
 
-    // Check.
-    if (m_curParamOffset + len > getDataLength())
+    // Find number and length. The array ends with an empty string.
+    char* start = ((char*) m_msgData) + m_curParamOffset;
+    int len = 0, numStrs = 0;
+    for (;;)
 	{
-		printf("WM: getParam (char**) error curParamOffset: %d  len: %d  dataLength: %d\n",
-			 m_curParamOffset, len, getDataLength());
-		return(-1);
+		int n = (remaining() > len) ?
+			stringLength(start + len, remaining() - len) : -1;
+		if (n < 0)
+		{
+			printf("WM: getParam (char**) error curParamOffset: %d  dataLength: %d\n",
+				 m_curParamOffset, getDataLength());
+			return(-1);
+		}
+		if (n == 0) break;
+		len += n + 1;
+		numStrs++;
     }
     
     // Allocate space.
     *strArray = (char**) mlMalloc(sizeof(char*) * (numStrs+1));
 
     // get data.
-    p = ((char*) m_msgData) + m_curParamOffset;
+    char* p = start;
 	int i;
-    for (i=0; *p; p+=strlen(p)+1, i++)
+    for (i=0; i < numStrs; p+=strlen(p)+1, i++)
 	{
 		(*strArray)[i] = strdup(p);
     }
     (*strArray)[i] = NULL;
 
+    // Past the strings and the empty string at the end.
+    m_curParamOffset += len + 1;
     return(len);
 }
 
@@ -391,7 +428,7 @@ int AtkWireMsg::getParam(float f[3])
 {
     int len = sizeof(float) * 3;
 
-    if (m_curParamOffset + len > getDataLength())
+    if (remaining() < len)
 	{
 		printf("WM: getParam (float f[3]) error curParamOffset: %d  len: %d  dataLength: %d\n",
 			 m_curParamOffset, len, getDataLength());

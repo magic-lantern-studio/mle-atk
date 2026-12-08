@@ -1,5 +1,10 @@
 /** @defgroup MleATK Magic Lantern Authoring Toolkit */
 
+// The members from m_totalMsgLen to m_waitForReply are the header that goes
+// on the wire, as one block of getHeaderLength() bytes: the class is packed so
+// that there is no padding between them.
+#pragma pack(push, 1)
+
 /**
  * @file AtkWireMsg.h
  * @ingroup MleATK
@@ -168,6 +173,13 @@ class MLE_ATK_API AtkWireMsg
     AtkWireMsg* m_next;
 	/** The current parameter offset. */
     int m_curParamOffset;
+
+  private:
+
+    // The bytes of the data that have not been read.
+    int remaining() { return m_msgData ? getDataLength() - m_curParamOffset : 0; }
 };
+
+#pragma pack(pop)
 
 #endif /* __ATK_WIREMSG_H_ */
