@@ -1,10 +1,5 @@
 /** @defgroup MleATK Magic Lantern Authoring Toolkit */
 
-// The members from m_totalMsgLen to m_waitForReply are the header that goes
-// on the wire, as one block of getHeaderLength() bytes: the class is packed so
-// that there is no padding between them.
-#pragma pack(push, 1)
-
 /**
  * @file AtkWireMsg.h
  * @ingroup MleATK
@@ -57,6 +52,11 @@
 
 class MlTransform;
 
+
+// The members from m_totalMsgLen to m_waitForReply are the header that goes
+// on the wire, as one block of getHeaderLength() bytes: the class is packed so
+// that there is no padding between them.
+#pragma pack(push, 1)
 
 class MLE_ATK_API AtkWireMsg 
 {

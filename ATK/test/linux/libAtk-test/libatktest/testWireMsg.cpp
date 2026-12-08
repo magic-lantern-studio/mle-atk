@@ -47,6 +47,13 @@
 #include "math/transfrm.h"
 #include "mle/mlMalloc.h"
 #include "mle/AtkWireMsg.h"
+// Included again: the packing of the class must not remain.
+#include "mle/AtkWireMsg.h"
+
+// A structure that follows the header is laid out as usual.
+struct AfterTheHeader { char c; void *p; };
+static_assert(sizeof(AfterTheHeader) == 2 * sizeof(void *),
+    "AtkWireMsg.h leaves the packing of structures changed");
 
 namespace {
 
