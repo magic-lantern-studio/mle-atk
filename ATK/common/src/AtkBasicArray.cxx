@@ -65,10 +65,11 @@ AtkBasicArray::~AtkBasicArray()
 AtkBasicArray& AtkBasicArray::operator=(const AtkBasicArray& t)
 {
     MLE_ASSERT(m_elementSize == t.m_elementSize);
+    if (this == &t) return *this;
     grow(t.m_length);
     m_length = t.m_length;
     //bcopy(t.m_base, m_base, m_space * m_elementSize);
-	memcpy(m_base, t.m_base, m_space * m_elementSize);
+	if (m_length > 0) memcpy(m_base, t.m_base, m_length * m_elementSize);
     return *this;
 }
     
@@ -105,6 +106,9 @@ void AtkBasicArray::grow(int newLength)
 	}
 	if (m_length < newLength)
 	{
+		// The new elements are zero.
+		::memset(m_base + m_length * m_elementSize, '\0',
+			(newLength - m_length) * m_elementSize);
 		m_length = newLength;
     }
 }
@@ -165,7 +169,7 @@ void AtkBasicArray::insert(int index, int count)
 		//::bcopy(bi, bi + bytes, (m_length - index) * m_elementSize);
 		//::bzero(bi, bytes);
 		char* bi = m_base + index * m_elementSize;
-		::memcpy(bi + bytes, bi, (m_length - index) * m_elementSize);
+		::memmove(bi + bytes, bi, (m_length - index) * m_elementSize);
 		::memset(bi, '\0', bytes);
 
 		m_length += count;
@@ -182,7 +186,7 @@ void AtkBasicArray::remove(int index, int count)
 		// Slide data past hole into hole
 		//::bcopy(m_base + ic * m_elementSize, m_base + index * m_elementSize,
 		//	numMove * m_elementSize);
-		::memcpy(m_base + index * m_elementSize, m_base + ic * m_elementSize,
+		::memmove(m_base + index * m_elementSize, m_base + ic * m_elementSize,
 			numMove * m_elementSize);
     }
 

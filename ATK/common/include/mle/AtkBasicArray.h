@@ -61,6 +61,9 @@ class MLE_ATK_API AtkBasicArray
     AtkBasicArray(int elementSize);
     virtual ~AtkBasicArray();
 
+    // A copy would share the elements and free them twice. Use assignment.
+    AtkBasicArray(const AtkBasicArray&) = delete;
+
     AtkBasicArray& operator=(const AtkBasicArray&);
 
     // Insert count elements at index.  The new elements are
@@ -178,9 +181,9 @@ class MLE_ATK_API name : public AtkBasicArray {							            \
 	    return *((type*)m_base + i);												\
     }																				\
 																					\
-    void add(type& t) {append(1); (*this)[m_length - 1] = t;}						\
+    void add(type& t) {type v = t; append(1); (*this)[m_length - 1] = v;}						\
 																					\
-    void addBefore(int i, type& t) {insert(i, 1); (*this)[i] = t;}					\
+    void addBefore(int i, type& t) {type v = t; insert(i, 1); (*this)[i] = v;}					\
 																					\
     int find(type& t) {return findptr(&t);}											\
 																					\
