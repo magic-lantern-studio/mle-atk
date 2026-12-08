@@ -126,6 +126,20 @@ typedef void (*SIG_PF) (int);
 #if defined(__APPLE__)
 #endif /* __APPLE__ */
 
+// The fatal signals that a player traps, and what handled them before. The
+// player that installed the handlers puts the previous ones back.
+static const int fatalSignals[] = { SIGBUS, SIGSEGV, SIGABRT, SIGSYS };
+#define NUM_FATAL_SIGNALS (sizeof(fatalSignals) / sizeof(fatalSignals[0]))
+static struct sigaction previousHandlers[NUM_FATAL_SIGNALS];
+static MlePlayer* handlerOwner = NULL;
+
+static void restoreHandlers()
+{
+    for (size_t i = 0; i < NUM_FATAL_SIGNALS; i++)
+        sigaction(fatalSignals[i], &previousHandlers[i], NULL);
+    handlerOwner = NULL;
+}
+
 MlePlayer::MlePlayer(AtkWire* wire, void* objID) 
  : AtkWired("Player", wire, objID)
 {
@@ -141,18 +155,6 @@ MlePlayer::MlePlayer(AtkWire* wire, void* objID)
     m_curPlacementState = FLOATING;
 
     m_sendStats = 0;
-
-    // Trap fatal signals to fflush diagnostic (stdout, stderr) pipes to tools.
-#if defined(__linux__) || defined(__APPLE__)
-    signal(SIGBUS, (SIG_PF) signalHandler);
-	signal(SIGSEGV, (SIG_PF) signalHandler);
-    signal(SIGABRT, (SIG_PF) signalHandler);
-	signal(SIGSYS, (SIG_PF) signalHandler);
-#endif /* __linux__ */
-#if defined(_WINDOWS)
-	signal(SIGSEGV, (SIG_PF) signalHandler);
-    signal(SIGABRT, (SIG_PF) signalHandler);
-#endif /* _WINDOWS */
 }
 
 void MlePlayer::signalHandler(int signal, ...)
@@ -161,11 +163,16 @@ void MlePlayer::signalHandler(int signal, ...)
     mlFFlush(stdout);
     mlFFlush(stderr);
 
+    // A previous handler of SIGABRT gets the abort.
+    restoreHandlers();
     abort();
 }
 
 MlePlayer::~MlePlayer()
 {
+    if (handlerOwner == this)
+        restoreHandlers();
+
     while (m_propArray.getLength() > 0)
 	{
         MlePropStruct *current = m_propArray[0];
@@ -218,6 +225,19 @@ MlePlayer::create(int argc, char* argv[])
     // Create a player and set up callbacks.
     MlePlayer* player = new MlePlayer(wire, m_objID);
     player->setErrorFD(errorFD);
+
+    // Trap fatal signals to fflush diagnostic (stdout, stderr) pipes to tools.
+    // Only once, so that the handlers saved are not the player's own.
+    if (handlerOwner == NULL)
+    {
+        struct sigaction action;
+        memset(&action, 0, sizeof(action));
+        action.sa_handler = (SIG_PF) signalHandler;
+        sigemptyset(&action.sa_mask);
+        for (size_t i = 0; i < NUM_FATAL_SIGNALS; i++)
+            sigaction(fatalSignals[i], &action, &previousHandlers[i]);
+        handlerOwner = player;
+    }
 
     // dup off error FD to stdin and stderr.
     if (dup2(errorFD, STDOUT_FILENO) != STDOUT_FILENO)

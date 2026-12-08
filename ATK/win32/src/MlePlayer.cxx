@@ -117,6 +117,20 @@ static char* stringData(AtkWireMsg* msg)
 typedef void (__cdecl *SIG_PF)(int signal);
 #endif
 
+// The fatal signals that a player traps, and what handled them before. The
+// player that installed the handlers puts the previous ones back.
+static const int fatalSignals[] = { SIGSEGV, SIGABRT };
+#define NUM_FATAL_SIGNALS (sizeof(fatalSignals) / sizeof(fatalSignals[0]))
+static SIG_PF previousHandlers[NUM_FATAL_SIGNALS];
+static MlePlayer* handlerOwner = NULL;
+
+static void restoreHandlers()
+{
+    for (size_t i = 0; i < NUM_FATAL_SIGNALS; i++)
+        signal(fatalSignals[i], previousHandlers[i]);
+    handlerOwner = NULL;
+}
+
 MlePlayer::MlePlayer(AtkWire* wire, void* objID) 
  : AtkWired("Player", wire, objID)
 {
@@ -132,17 +146,6 @@ MlePlayer::MlePlayer(AtkWire* wire, void* objID)
     m_curPlacementState = FLOATING;
 
     m_sendStats = 0;
-
-    // Trap fatal signals to fflush diagnostic (stdout, stderr) pipes to tools.
-#if defined(sgi)
-    signal(SIGBUS, (SIG_PF) signalHandler);
-    signal(SIGSEGV, (SIG_PF) signalHandler);
-    signal(SIGABRT, (SIG_PF) signalHandler);
-    signal(SIGSYS, (SIG_PF) signalHandler);
-#else
-    signal(SIGSEGV, (SIG_PF) signalHandler);
-    signal(SIGABRT, (SIG_PF) signalHandler);
-#endif
 }
 
 void MlePlayer::signalHandler(int signal, ...)
@@ -151,11 +154,16 @@ void MlePlayer::signalHandler(int signal, ...)
     mlFFlush(stdout);
     mlFFlush(stderr);
 
+    // A previous handler of SIGABRT gets the abort.
+    restoreHandlers();
     abort();
 }
 
 MlePlayer::~MlePlayer()
 {
+    if (handlerOwner == this)
+        restoreHandlers();
+
     while (m_propArray.getLength() > 0)
     {
         MlePropStruct *current = m_propArray[0];
@@ -208,6 +216,15 @@ MlePlayer::create(int argc, char* argv[])
     // Create a player and set up callbacks.
     MlePlayer* player = new MlePlayer(wire, m_objID);
     player->setErrorFD(errorFD);
+
+    // Trap fatal signals to fflush diagnostic (stdout, stderr) pipes to tools.
+    // Only once, so that the handlers saved are not the player's own.
+    if (handlerOwner == NULL)
+    {
+        for (size_t i = 0; i < NUM_FATAL_SIGNALS; i++)
+            previousHandlers[i] = signal(fatalSignals[i], (SIG_PF) signalHandler);
+        handlerOwner = player;
+    }
 
     // dup off error FD to stdin and stderr.
 #if defined(_WINDOWS)
