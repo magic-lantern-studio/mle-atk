@@ -44,7 +44,10 @@
 #if defined(_WINDOWS)
 #include <windows.h>
 #endif
+#include <stdlib.h>
 #include <string.h>
+#include <set>
+#include <string>
 
 //#include <mle/types.h>
 #include <mle/MleDsoLoader.h>
@@ -52,7 +55,6 @@
 
 #if defined(__linux__) || defined(__APPLE__)
 #include <dlfcn.h>
-#include <sys/time.h>
 #endif
 
 #include "mle/AtkWireFunc.h"
@@ -67,16 +69,81 @@ AtkCreateWireFuncArray AtkWireFunc::g_recvWireFuncs;
 #define WIRE_FUNC_DSO_PATH "/opt/MagicLantern/plug-ins/wirefuncs"
 #else
 #define WIRE_FUNC_DSO_PATH "C:\\Program Files\\MagicLantern\\plug-ins\\wirefuncs"
-#define PATH_MAX 1024
 #endif
 
 
+// Load the module at path and register what it holds, with its entry point
+// (see ATK_WIREFUNC_MODULE). A module is registered once and stays loaded,
+// because the registry points into it. Returns false, and why, if it cannot.
+static bool loadModule(const std::string& path, std::string& why)
+{
+    static std::set<void*> registered;
+    void (*initClass)(void);
+
+#if defined(_WINDOWS)
+    HMODULE handle = LoadLibraryA(path.c_str());
+    if (!handle)
+	{
+		why = "error " + std::to_string(GetLastError());
+		return false;
+    }
+    initClass = (void (*)(void)) GetProcAddress(handle, "initClass");
+#else
+    void* handle = dlopen(path.c_str(), RTLD_NOW | RTLD_LOCAL);
+    if (!handle)
+	{
+		why = dlerror();
+		return false;
+    }
+    initClass = (void (*)(void)) dlsym(handle, "initClass");
+#endif
+    if (!initClass)
+	{
+		why = "no initClass entry point";
+		return false;
+    }
+    if (registered.insert((void*) handle).second) (*initClass)();
+    return true;
+}
+
+// Look for the module of a class in the directories of MLE_WIREFUNC_PATH, and
+// then in the installed directory.
+static bool loadWireFuncModule(const std::string& className)
+{
+#if defined(_WINDOWS)
+    const char separator = ';';
+    const std::string file = "\\" + className + ".dll";
+#else
+    const char separator = ':';
+    const std::string file = "/" + className + ".so";
+#endif
+    const char* env = getenv("MLE_WIREFUNC_PATH");
+    std::string path = env ? std::string(env) + separator : std::string();
+    path += WIRE_FUNC_DSO_PATH;
+
+    std::string why;
+    size_t start = 0;
+    while (start <= path.size())
+	{
+		size_t end = path.find(separator, start);
+		if (end == std::string::npos) end = path.size();
+		if (end > start)
+		{
+			std::string module = path.substr(start, end - start) + file;
+			if (loadModule(module, why)) return true;
+			printf("WIREFUNC: %s: %s\n", module.c_str(), why.c_str());
+		}
+		start = end + 1;
+    }
+    return false;
+}
 
 AtkWireFunc::AtkWireFunc()
 {
     m_name = 0;
     m_sendSynced = 0;
     m_recvCB=0;
+    m_recvData=0;
 }
 
 AtkWireFunc::~AtkWireFunc()
@@ -90,73 +157,20 @@ AtkWireFunc::find(const char* msgName, int recv)
     AtkWireFunc* wireFunc = findInArray(msgName, recv);
     if (wireFunc) return(wireFunc);
 
-    // Get Class name ...
-    char className[500];
-    sprintf(className, "Mle%sWireFunc", msgName);
+    // The name comes from the other end of the wire and becomes part of a
+    // file name: it must not lead out of the directory of the modules.
+    if (strchr(msgName, '/') || strchr(msgName, '\\')) return(NULL);
 
-    // and path
-    char path[PATH_MAX];
-#if defined(_WINDOWS)
-	sprintf(path, "%s\\%s.dll", WIRE_FUNC_DSO_PATH, className);
-#else
-    sprintf(path, "%s/%s.so", WIRE_FUNC_DSO_PATH, className);
-#endif
-
-#ifdef TIMELOAD
-struct timeval starttime, endtime, dlOpenTime;
-gettimeofday(&starttime);
-#endif
-
-    // OK, try to load through DSO.
-    //MlDSOLoader loader;
-    //MlDSOLoader::loadFile(path);
-#ifdef _WINDOWS
-	HMODULE handle = LoadLibrary((LPCTSTR)path);
-#endif
-
-    char dso_func[1024];
-    void (*initClass)(void);// initClass function pointer
-    initClass = NULL;
-
-#if defined(_WINDOWS)
-	sprintf(dso_func,"initClass");
-    initClass = (void (*)(void))GetProcAddress(handle,dso_func);
-#else
-    sprintf(dso_func,"initClass__%ld%sSFv", strlen(className),className);
-    //void* handle = dlopen(NULL,RTLD_NOW);
-#ifdef TIMELOAD
-gettimeofday(&dlOpenTime);
-#endif
-    initClass = (void (*)(void))dlsym(0,dso_func);
-    //initClass = (void (*)(void))dlsym(handle,dso_func);
-#endif
-    if (!initClass)
+    // Get the class name and load its module.
+    std::string className = std::string("Mle") + msgName + "WireFunc";
+    if (!loadWireFuncModule(className))
 	{
-		printf("WIREFUNC ERROR: could not load wirefunc class: %s\n", className);
+		printf("WIREFUNC ERROR: could not load wirefunc class: %s\n", className.c_str());
 		return(NULL);
-    } else
-	{
-		(*initClass)();
-		printf("Init class\n");
     }
 
-    //if (loader.loadClass(className)) {
-    //    printf("WIREFUNC ERROR: could not load wirefunc class: %s\n", className);
-    //    return(NULL);
-    //}
-
-#ifdef TIMELOAD
-gettimeofday(&endtime);
-float totalTime = (endtime.tv_sec - starttime.tv_sec) +
-		 (float(endtime.tv_usec - starttime.tv_usec)/1000000.0);
-printf("TotalTime to load wirefunc:  %s: %f\n", className, totalTime);
-totalTime = (dlOpenTime.tv_sec - starttime.tv_sec) +
-		 (float(dlOpenTime.tv_usec - starttime.tv_usec)/1000000.0);
-printf("TotalTime to dlopen:  %s: %f\n", className, totalTime);
-#endif
-
 	MLE_DEBUG_CAT("ATK",
-		printf("WIREFUNC: Loaded wirefunc class from DSO: %s  for %s array\n", className, recv ? "RECV": "NORMAL");
+		printf("WIREFUNC: Loaded wirefunc class from DSO: %s  for %s array\n", className.c_str(), recv ? "RECV": "NORMAL");
 	);
 
     // search through array again
@@ -164,7 +178,7 @@ printf("TotalTime to dlopen:  %s: %f\n", className, totalTime);
     if (wireFunc) return(wireFunc);
 
     // error
-    printf("WIREFUNC ERROR: could not find wirefunc class (but loaded dso): %s\n", className);
+    printf("WIREFUNC ERROR: could not find wirefunc class (but loaded dso): %s\n", className.c_str());
     return(NULL);
 }
 

@@ -45,6 +45,7 @@
 #define __ATK_WIREFUNC_H_
 
 // Include Authoring Toolkit header fiels.
+#include <mle/mleatk_rehearsal.h>
 #include <mle/AtkBasicArray.h>
 
 // Declare classes.
@@ -83,48 +84,67 @@ class CLASS : public AtkWireFunc {                       \
 };
 
 #define ATK_WIREFUNC_SOURCE(CLASS, NAME)          \
-    CLASS##::CLASS##() { name = NAME; }           \
+    CLASS::CLASS() { m_name = (char*) NAME; }           \
                                                   \
-    AtkWireFunc* CLASS##::createObj()             \
+    AtkWireFunc* CLASS::createObj()             \
 	{                                             \
 		return(new CLASS);                        \
 	}                                             \
 					                              \
-    void CLASS##::initClass(void)                 \
+    void CLASS::initClass(void)                 \
 	{                                             \
 		AtkWireFunc::addToArray(NAME, createObj); \
     }
 
 #define ATK_WIREFUNC_SYNC_SOURCE(CLASS, NAME)     \
-    CLASS##::CLASS##()                            \
+    CLASS::CLASS()                            \
 	{                                             \
-		m_name = NAME;                            \
+		m_name = (char*) NAME;                            \
 		m_sendSynced = 1;                         \
 	}                                             \
 					                              \
-    AtkWireFunc* CLASS##::createObj()             \
+    AtkWireFunc* CLASS::createObj()             \
 	{                                             \
 		return(new CLASS);                        \
 	}                                             \
 					                              \
-    void CLASS##::initClass(void)                 \
+    void CLASS::initClass(void)                 \
 	{                                             \
 		AtkWireFunc::addToArray(NAME, createObj); \
     }
 
 #define ATK_WIREFUNC_RECV_SOURCE(CLASS, NAME)         \
-    CLASS##::CLASS##() { name = NAME; }               \
+    CLASS::CLASS() { m_name = (char*) NAME; }               \
                                                       \
-    AtkWireFunc* CLASS##::createObj()                 \
+    AtkWireFunc* CLASS::createObj()                 \
 	{                                                 \
 	    return(new CLASS);                            \
 	}                                                 \
 					                                  \
-    void CLASS##::initClass(void)                     \
+    void CLASS::initClass(void)                     \
 	{                                                 \
 	    AtkWireFunc::addToRecvArray(NAME, createObj); \
     }
 
+
+
+// A wire function module is a shared library named Mle<Message>WireFunc.so (or
+// .dll) that is loaded when a message has no registered function. This macro,
+// used once in the module, defines its entry point: it registers the class.
+// The entry point has C linkage, so that its name is the same with every
+// compiler. On Linux the module is not linked with the ATK; it uses the one of
+// the program that loads it. On Windows it is linked with the ATK DLL.
+#if defined(_WINDOWS)
+#define ATK_WIREFUNC_EXPORT __declspec(dllexport)
+#else
+#define ATK_WIREFUNC_EXPORT __attribute__((visibility("default")))
+#endif
+
+#define ATK_WIREFUNC_MODULE(CLASS)                      \
+    extern "C" ATK_WIREFUNC_EXPORT void initClass(void) \
+	{                                                   \
+		CLASS::initClass();                             \
+    }
 
 
 // Array of wire funcs structs.
@@ -142,12 +162,12 @@ MLE_DECLARE_ARRAY(AtkCreateWireFuncArray, AtkCreateWireFunc*);
 
 typedef void (*RecvCallback)(void*, AtkWireMsg*);
 
-class AtkWireFunc
+class MLE_ATK_API AtkWireFunc
 {
   public:
     // Constructor/Destructor
     AtkWireFunc();
-    ~AtkWireFunc();
+    virtual ~AtkWireFunc();
 
     // Find wire func from list.
     static AtkWireFunc* find(const char* name, int fRecv = 0);

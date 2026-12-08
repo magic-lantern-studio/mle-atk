@@ -114,6 +114,19 @@ target_link_libraries(exampleProgram
   ${CMAKE_DL_LIBS}
   Threads::Threads)
 
+# The wire function modules that the tests load. A module is not linked with
+# the ATK: it uses the one of the program that loads it.
+set(ATK_PLUGIN_DIR ${CMAKE_CURRENT_BINARY_DIR}/plugins)
+foreach(module MleEchoWireFunc MleBrokenWireFunc)
+  add_library(${module} MODULE libatktest/${module}.cpp)
+  target_include_directories(${module} PRIVATE $ENV{MLE_ROOT}/include)
+  set_target_properties(${module} PROPERTIES
+    PREFIX "" LIBRARY_OUTPUT_DIRECTORY ${ATK_PLUGIN_DIR})
+  add_dependencies(exampleProgram ${module})
+endforeach()
+target_compile_definitions(exampleProgram PRIVATE
+  ATK_TEST_PLUGIN_DIR="${ATK_PLUGIN_DIR}")
+
 # Register each test with ctest, so a failure is reported for the test that
 # failed and tests can be selected with "ctest -R". A test of the stage, in
 # later phases, has Display in the name of its fixture (ctest -E Display).

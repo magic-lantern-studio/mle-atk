@@ -42,6 +42,8 @@
 // COPYRIGHT_END
 
 // Include system header files.
+#include <stdint.h>
+#include <stdlib.h>
 #include <string.h>
 
 // Include Magic Lantern header files.
@@ -75,6 +77,8 @@ AtkWired::AtkWired(const char* name, AtkWire* wire, void* objID)
 AtkWired::~AtkWired()
 {
     if (m_wire) delete m_wire;
+    free(m_name);
+    if (g_firstWired == this) g_firstWired = 0;
 }
 
 AtkWireMsg*
@@ -106,22 +110,25 @@ AtkWireMsg*
 AtkWired::deliverMsg(AtkWireMsg* msg)
 {
 	// XXX - Until Player is fixed.
-	if (!strcmp(m_name, "Player"))
+	// The only message the base class will take care of.
+	if (!strcmp(m_name, "Player") && !strcmp(msg->m_msgName, "ID"))
 	{
-		// The only message the base class will take care of.
-		if (!strcmp(msg->m_msgName, "ID"))
+		// The identifier is a pointer, as sendID() sends it, or an int.
+		void* pointer;
+		int id;
+		if (msg->getDataLength() == (int) sizeof(void*))
 		{
-			int id;
-			int ret = msg->getParam(id);
-			if (ret < 0) {
-				printf("WIRED (%s): Error in deliverMsg - could not get ID param\n", m_name);
-			}
-			m_objID = (void*) id;
-			return(0);
-		} 
-
-		printf("WIRED (%s): No one took care of %s   --- Exitting\n", m_name, msg ? msg->m_msgName : "NULL MESSAGE");
-		MLE_ASSERT(0);
+			memcpy(&pointer, msg->m_msgData, sizeof(void*));
+			m_objID = pointer;
+		} else if (msg->getParam(id) == 0)
+		{
+			m_objID = (void*) (intptr_t) id;
+		} else
+		{
+			printf("WIRED (%s): Error in deliverMsg - could not get ID param\n", m_name);
+		}
+		delete msg;
+		return(0);
 	}
 
     // Try to find a wire func for it.
@@ -129,7 +136,8 @@ AtkWired::deliverMsg(AtkWireMsg* msg)
     if (!wireFunc)
 	{
 		printf("WIRED (%s): Could not find WireFunc for: %s\n", m_name, msg->m_msgName);
-		MLE_ASSERT(0);
+		delete msg;
+		return(0);
     }
 
     return(wireFunc->recvMsg(this, msg));
@@ -146,13 +154,14 @@ void
 AtkWired::sendID()
 {
     void* test = this;
+    if (!m_wire) return;
     m_wire->sendMsg(m_objID, "ID", &test, sizeof(AtkWired*));
 }
 
 int 
 AtkWired::pendingMsgs()
 {
-   return(m_wire->getNumMsgs());
+   return(m_wire ? m_wire->getNumMsgs() : 0);
 }
 
 AtkWireFunc*
