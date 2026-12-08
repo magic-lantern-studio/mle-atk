@@ -4,7 +4,12 @@ Magic Lantern Authoring Toolkit
 The mle-atk provides software for developing authoring tools.
 
 # Build Status
-AppVeyor CI for Ubuntu 22.04 LTS 64-bit: <img src="https://ci.appveyor.com/api/projects/status/w0tgvffj689nrug3?svg=true" alt="Project Badge">
+GitHub Actions for Ubuntu 24.04: <a href="https://github.com/magic-lantern-studio/mle-atk/actions/workflows/continuous-integration-ubuntu-24.04.yml"><img src="https://github.com/magic-lantern-studio/mle-atk/actions/workflows/continuous-integration-ubuntu-24.04.yml/badge.svg" alt="Build (Ubuntu 24.04)"></a>
+
+GitHub Actions for Windows (Visual Studio 2022): <a href="https://github.com/magic-lantern-studio/mle-atk/actions/workflows/continuous-integration-windows-msvc17.yml"><img src="https://github.com/magic-lantern-studio/mle-atk/actions/workflows/continuous-integration-windows-msvc17.yml/badge.svg" alt="Build (Windows, Visual Studio 2022)"></a>
+
+# Unit Tests
+GitHub Actions for Ubuntu 24.04: <a href="https://github.com/magic-lantern-studio/mle-atk/actions/workflows/unit-tests-ubuntu-24.04.yml"><img src="https://github.com/magic-lantern-studio/mle-atk/actions/workflows/unit-tests-ubuntu-24.04.yml/badge.svg" alt="Unit Tests (Ubuntu 24.04)"></a>
 
 # Documentation
 Documentation for the Magic Lantern parts libraries can be found on the [project wiki](https://github.com/magic-lantern-studio/mle-atk/wiki).
