@@ -1,0 +1,105 @@
+name: Sanitizers (Ubuntu 24.04)
+
+# Build the ATK and its unit tests with AddressSanitizer and
+# UndefinedBehaviorSanitizer, and run the whole suite (and the fuzz replay)
+# under them, after the Ubuntu build has completed successfully. The other
+# libraries are not built with the sanitizers. Leaks are not looked for in the
+# tests of the stage, whose graphics libraries keep what they allocate.
+on:
+  workflow_run:
+    workflows: [ "Continuous Integration Build (Ubuntu 24.04)" ]
+    types: [ completed ]
+    branches: [ main, master ]
+  workflow_dispatch:  # Allow manual triggers
+
+env:
+  MLE_ROOT: ${{ github.workspace }}/MagicLantern
+  COIN_ROOT: ${{ github.workspace }}/coin_install
+  SOXT_ROOT: ${{ github.workspace }}/soxt_install
+  # vptr needs the type information of classes that are in the modules of
+  # mle-parts, which the ATK is not linked with.
+  SANITIZE: -fsanitize=address,undefined -fno-sanitize=vptr -fno-sanitize-recover=undefined -fno-omit-frame-pointer
+
+jobs:
+  sanitizers:
+    name: Ubuntu 24.04 ASan + UBSan
+    runs-on: ubuntu-24.04
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+
+    steps:
+      # Test the same commit that was built.
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+      # xvfb gives the tests of the stage a display.
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential cmake libgtest-dev freeglut3-dev libfreeimage-dev \
+            libx11-dev libxt-dev libxmu-dev libxi-dev libxpm-dev libmotif-dev xvfb
+
+      # The artifact of the build run that started this one (or of the newest
+      # build, when started by hand), so that the ATK and the libraries it was
+      # built with are the ones that are tested, and the loaders library of the
+      # newest mle-loaders. gh does not overwrite a file, so the loaders are
+      # downloaded apart and only their library is copied.
+      - name: Download the ATK and the loaders
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+        run: |
+          gh run download $RUN_ID \
+            --repo ${{ github.repository }} \
+            --name mle-atk-ubuntu-24.04-Debug \
+            --dir "$MLE_ROOT"
+          gh run download \
+            --repo magic-lantern-studio/mle-loaders \
+            --name mle-loaders-ubuntu-24.04-Debug \
+            --dir loaders
+          cp -a loaders/lib/rehearsal/libmlloaders* "$MLE_ROOT/lib/rehearsal"
+          ls "$MLE_ROOT/lib/rehearsal"
+
+      # The ATK is built with the parts up to the sets; only the stage module
+      # and its headers are taken from the stages artifact.
+      - name: Download the stage and Coin and SoXt
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download \
+            --repo magic-lantern-studio/mle-parts \
+            --name mle-parts-stages-ubuntu-24.04-Debug \
+            --dir stages
+          cp -a stages/lib/rehearsal/MleIvStage* "$MLE_ROOT/lib/rehearsal"
+          cp -a stages/include/mle/ivstage.h stages/include/mle/MleIvStage*.h \
+            "$MLE_ROOT/include/mle"
+          gh run download \
+            --repo magic-lantern-studio/mle-parts \
+            --name coin-soxt-ubuntu-24.04 \
+            --dir .
+
+      # A Debug library, so that assertions are on. It replaces the one of the
+      # artifact.
+      - name: Build and install the ATK with the sanitizers
+        run: |
+          cmake -S ATK/linux/rehearsal -B build/lib -G "Unix Makefiles" \
+            -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_FLAGS="$SANITIZE" \
+            -DCMAKE_INSTALL_PREFIX="$MLE_ROOT" -DCMAKE_PREFIX_PATH="$MLE_ROOT"
+          cmake --build build/lib --parallel 4
+          cmake --install build/lib
+
+      - name: Build the unit tests with the sanitizers
+        run: |
+          cmake -S ATK/test/linux/libAtk-test -B build/test -G "Unix Makefiles" \
+            -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_FLAGS="$SANITIZE" \
+            -DATK_STAGE_TESTS=ON \
+            -DCMAKE_PREFIX_PATH="$MLE_ROOT;$COIN_ROOT;$SOXT_ROOT"
+          cmake --build build/test --parallel 4
+
+      - name: Run the unit tests and the fuzz tests
+        env:
+          UBSAN_OPTIONS: print_stacktrace=1:halt_on_error=1
+        run: |
+          ASAN_OPTIONS=detect_leaks=1 ctest --test-dir build/test -E Display --output-on-failure
+          ASAN_OPTIONS=detect_leaks=0 xvfb-run -a ctest --test-dir build/test -R Display --output-on-failure

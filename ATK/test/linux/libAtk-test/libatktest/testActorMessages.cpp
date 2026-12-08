@@ -313,6 +313,35 @@ TEST_F(ActorMessageTest, AChangeOfARegisteredPropertyIsSentOnce)
     delete change;
 }
 
+TEST_F(ActorMessageTest, TheNamesOfADatasetThatIsNotThereAreNone)
+{
+    deliver(message("GetActorPropertyNames", { "hero", "nothing" }));
+    AtkWireMsg *reply = pipes.tool->recvMsg();
+    ASSERT_NE(reply, nullptr);
+    EXPECT_EQ(reply->getDataLength(), 1);
+    delete reply;
+}
+
+TEST_F(ActorMessageTest, AReplyOfTheToolThatIsNoWorkprintGivesNothing)
+{
+    // The replies are on the wire before the player asks.
+    const char text[] = "no workprint";
+    for (int i = 0; i < 4; i++)
+    {
+        pipes.tool->sendMsg(NULL, "Reply");
+        pipes.tool->sendMsg(NULL, "Reply", (void *)text, 4);
+        pipes.tool->sendMsg(NULL, "Reply", (void *)text, sizeof(text));
+    }
+    for (int i = 0; i < 3; i++)
+        EXPECT_EQ(player->sendGetWorkprintGroup("g"), nullptr);
+    for (int i = 0; i < 3; i++)
+        EXPECT_EQ(player->sendGetWorkprintScene("s"), nullptr);
+    for (int i = 0; i < 3; i++)
+        EXPECT_EQ(player->sendGetWorkprintMediaRef("m"), nullptr);
+    for (int i = 0; i < 3; i++)
+        EXPECT_EQ(player->sendGetWorkprintSet("t"), nullptr);
+}
+
 // The sanitizers check that each is freed once.
 TEST_F(ActorMessageTest, APlayerWithRegisteredPropertiesIsDeleted)
 {

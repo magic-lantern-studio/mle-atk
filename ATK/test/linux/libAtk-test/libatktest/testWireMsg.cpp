@@ -87,13 +87,13 @@ TEST(WireMsgTest, TheConstructorKeepsItsArguments)
     int object = 0;
     char data[4] = { 1, 2, 3, 4 };
     AtkWireMsg msg(&object, "Pick", 1, data, 4);
-    EXPECT_EQ(msg.m_destObj, &object);
+    EXPECT_EQ(static_cast<void *>(msg.m_destObj), &object);
     EXPECT_TRUE(msg.isSyncMsg());
     EXPECT_EQ(msg.getDataLength(), 4);
-    EXPECT_NE(msg.m_msgData, (void *)data);
+    EXPECT_NE(static_cast<void *>(msg.m_msgData), (void *)data);
     EXPECT_EQ(memcmp(msg.m_msgData, data, 4), 0);
     msg.setDestObj(NULL);
-    EXPECT_EQ(msg.m_destObj, nullptr);
+    EXPECT_EQ(static_cast<void *>(msg.m_destObj), nullptr);
 }
 
 TEST(WireMsgTest, AMessageWithNoNameHasAnEmptyName)
@@ -365,15 +365,15 @@ TEST(WireMsgTest, SetMsgDataAndAllocMsgDataReplaceTheData)
     EXPECT_EQ(msg.getDataLength(), 2);
     msg.setMsgData(NULL, 0);
     EXPECT_EQ(msg.getDataLength(), 0);
-    EXPECT_EQ(msg.m_msgData, nullptr);
+    EXPECT_EQ(static_cast<void *>(msg.m_msgData), nullptr);
     // As the wire does for a header it has received.
     msg.m_totalMsgLen = msg.getHeaderLength() + 16;
     msg.allocMsgData();
-    ASSERT_NE(msg.m_msgData, nullptr);
+    ASSERT_NE(static_cast<void *>(msg.m_msgData), nullptr);
     memset(msg.m_msgData, 0, 16);
     msg.m_totalMsgLen = msg.getHeaderLength();
     msg.allocMsgData();
-    EXPECT_EQ(msg.m_msgData, nullptr);
+    EXPECT_EQ(static_cast<void *>(msg.m_msgData), nullptr);
 }
 
 // The header on the wire is the length, the name, the destination and the
@@ -388,7 +388,7 @@ TEST(WireMsgTest, TheHeaderCarriesTheDestinationAndTheSyncFlag)
     ASSERT_EQ(pipes.tool->sendMsg(&msg), 0);
     AtkWireMsg *got = pipes.player->recvMsg();
     ASSERT_NE(got, nullptr);
-    EXPECT_EQ(got->m_destObj, (void *)&object);
+    EXPECT_EQ(static_cast<void *>(got->m_destObj), (void *)&object);
     EXPECT_TRUE(got->isSyncMsg());
     delete got;
 }

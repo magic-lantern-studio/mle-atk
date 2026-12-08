@@ -67,7 +67,7 @@ class MLE_ATK_API AtkWired
     
     AtkWired(const char* name, AtkWire* wire, void* objID);
 
-    // The object owns its wire and deletes it.
+    // The object owns its wire and its wire functions, and deletes them.
     virtual ~AtkWired();
 
     // delivering msgs

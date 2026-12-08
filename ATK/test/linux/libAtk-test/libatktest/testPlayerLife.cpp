@@ -136,7 +136,7 @@ TEST(PlayerCreateTest, TheDescriptorsAndTheIdentifierAreUsed)
     AtkWire tool(toTool[0], toPlayer[1]);
     AtkWireMsg *msg = tool.recvMsg();
     ASSERT_NE(msg, nullptr);
-    EXPECT_EQ(msg->m_destObj, id);
+    EXPECT_EQ(static_cast<void *>(msg->m_destObj), id);
     delete msg;
 
     int status = -1;

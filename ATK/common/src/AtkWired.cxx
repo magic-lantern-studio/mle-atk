@@ -77,6 +77,10 @@ AtkWired::AtkWired(const char* name, AtkWire* wire, void* objID)
 AtkWired::~AtkWired()
 {
     if (m_wire) delete m_wire;
+    for (int i = 0; i < m_wireFuncs.getLength(); i++)
+        delete m_wireFuncs[i];
+    for (int i = 0; i < m_recvWireFuncs.getLength(); i++)
+        delete m_recvWireFuncs[i];
     free(m_name);
     if (g_firstWired == this) g_firstWired = 0;
 }

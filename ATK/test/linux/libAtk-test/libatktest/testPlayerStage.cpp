@@ -35,9 +35,11 @@
 // display (Xvfb in CI) and the stage and sets of mle-parts; the stage renders
 // offscreen.
 
-#include <signal.h>
+#include <stdio.h>
 #include <string.h>
+#include <random>
 #include <string>
+#include <thread>
 #include <vector>
 
 #include "gtest/gtest.h"
@@ -59,6 +61,10 @@
 #include "mle/ivstage.h"
 #include "mle/AtkWireMsg.h"
 #include "mle/MlePlayer.h"
+#include "messages.h"
+
+// What the loaders ask the tool through, as a title sets it.
+extern MlePlayer *_mlPlayer;
 
 // An actor with one property, to be loaded, watched and unloaded.
 class CountActor : public MleActor
@@ -123,14 +129,7 @@ class PlayerStageDisplayTest : public ::testing::Test
         set->registerInstance("stageSet");
         set->setName("stageSet");
 
-        // A player takes the fatal signals; the tests keep what they had.
-        const int signals[] = { SIGBUS, SIGSEGV, SIGABRT, SIGSYS };
-        struct sigaction old[4];
-        for (int i = 0; i < 4; i++)
-            sigaction(signals[i], NULL, &old[i]);
         player = new MlePlayer(pipes.releasePlayer(), NULL);
-        for (int i = 0; i < 4; i++)
-            sigaction(signals[i], &old[i], NULL);
     }
     void TearDown() override
     {
@@ -455,6 +454,105 @@ TEST_F(PlayerStageDisplayTest, AnActorInASet)
     deliver(message("ResolveEdit", { "one", "count" }));
     deliver(message("SetCamera", { "stageSet", "one" }));
     deliver(message("UnloadGroup", { "group" }));
+}
+
+TEST_F(PlayerStageDisplayTest, MovingToTheTargetWithoutASelectionDoesNothing)
+{
+    deliver(message("SetSnapping", {}, { 1 }));
+    deliver(message("MoveToTarget"));
+}
+
+// Messages in a random order, mostly for things that exist, some of them with
+// parameters missing. The player must not crash. The sequence of a seed is the
+// same every time, and the message being delivered is printed.
+TEST_F(PlayerStageDisplayTest, MessagesInARandomOrder)
+{
+    // The tool reads the replies, and answers what the player asks of it.
+    std::thread tool([this] {
+        const std::string replies[] = { "", "no workprint",
+            std::string(kHeader) + "( Set",
+            std::string(kHeader) + "( Set loaded Mle3dSet )\n" };
+        unsigned asked = 0;
+        while (AtkWireMsg *msg = pipes.tool->recvMsg())
+        {
+            if (msg->isSyncMsg())
+            {
+                const std::string &r = replies[asked++ % 4];
+                pipes.tool->sendMsg(NULL, "Reply",
+                    (void *)r.c_str(), r.empty() ? 0 : (int)r.size() + 1);
+            }
+            delete msg;
+        }
+    });
+    _mlPlayer = player;
+
+    const std::string group = std::string(kHeader) +
+        "( Group group MleGroup ( Actor one CountActor )"
+        " ( Actor two CountActor ) )\n";
+    const std::string words[] = { "stageSet", "one", "two", "group", "scene",
+        "CountActor", "count", "global", "MleIvStage", "Mle3dSet", "wireframe",
+        "arrow", "examiner", "renamed", "nothing", "",
+        std::string(kHeader) + "5\n", group, std::string(kHeader) + "( Group" };
+    const size_t kWords = sizeof(words) / sizeof(*words);
+    const size_t kCount = sizeof(kMessages) / sizeof(*kMessages);
+
+    for (unsigned seed = 1; seed <= 4; seed++)
+    {
+        std::mt19937 rng(seed);
+        for (int n = 0; n < 1500; n++)
+        {
+            const Message &m = kMessages[rng() % kCount];
+            // Left out, because of errors of the graphics libraries on the
+            // offscreen window: a window that does not exist (an X error),
+            // a change of the render mode of the SoXt viewer after a long
+            // sequence (an X error), and a change of the size, after which
+            // Mesa reads past its image.
+            if (!strcmp(m.name, "ReparentWindow") ||
+                !strcmp(m.name, "SetGlobalRenderMode") ||
+                !strcmp(m.name, "Init") || !strcmp(m.name, "Resize"))
+                continue;
+            size_t count = strlen(m.params);
+            if (count && rng() % 8 == 0)
+                count = rng() % count;
+            AtkWireMsg *msg = new AtkWireMsg(NULL, m.name);
+            for (size_t i = 0; i < count; i++)
+            {
+                // The names of what exists come first in the words.
+                const std::string &word =
+                    words[rng() % (rng() % 2 ? 4 : kWords)];
+                MlTransform t;
+                memset(&t, 0, sizeof(t));
+                float f[3] = { 0.1f, 0.2f, 0.3f };
+                switch (m.params[i])
+                {
+                  case 'i': msg->addParam((int)(rng() % 700) - 50); break;
+                  case 's': msg->addParam(word.c_str()); break;
+                  case 't': msg->addParam(t); break;
+                  case 'f': msg->addParam(f); break;
+                  case 'b':
+                      msg->addParam((void *)word.c_str(), (int)word.size() + 1);
+                      break;
+                  case 'r':
+                  {
+                      const std::string &data = rng() % 3 ? word : group;
+                      msg->setMsgData((void *)data.c_str(), (int)data.size() + 1);
+                      break;
+                  }
+                }
+            }
+            fprintf(stderr, "seed %u message %d %s\n", seed, n, m.name);
+            msg->resetParam();
+            player->deliverMsg(msg);
+            if (n % 50 == 0)
+                player->notifyPropChanged();
+        }
+    }
+
+    // Closing the wire of the player ends the tool.
+    _mlPlayer = NULL;
+    delete player;
+    player = NULL;
+    tool.join();
 }
 
 }  // namespace

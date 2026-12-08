@@ -255,7 +255,9 @@ AtkWireFunc::recvMsg(AtkWired*, AtkWireMsg* msg)
 {
     MLE_ASSERT(msg);
 
+    // The callback takes the message.
     if (m_recvCB) (*m_recvCB)(m_recvData, msg);
+    else delete msg;
 
     return(0);
 }

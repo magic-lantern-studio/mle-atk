@@ -92,7 +92,7 @@ TEST(WireTest, AMessageGoesFromTheToolToThePlayer)
     AtkWireMsg *got = pipes.player->recvMsg();
     ASSERT_NE(got, nullptr);
     EXPECT_STREQ(got->m_msgName, "SetCamera");
-    EXPECT_EQ(got->m_destObj, (void *)0x1234);
+    EXPECT_EQ(static_cast<void *>(got->m_destObj), (void *)0x1234);
     EXPECT_EQ(got->getDataLength(), msg.getDataLength());
     char set[16];
     int camera = 0;

@@ -1275,8 +1275,10 @@ MlePlayer::recvGetActorPropertyNames(const char *actorName,
 
     if (actor)
     {
-        propNameArray = actor->getPropNames(propDataset);
-        numPropName = propNameArray->getSize();
+        // getPropNames needs the class that getClass finds.
+		propNameArray = actor->getClass() ? actor->getPropNames(propDataset) : NULL;
+        // A dataset that the class does not have has no names.
+		numPropName = propNameArray ? propNameArray->getSize() : 0;
 
         // Note the addParam() call expects propName to have a terminator
         // string with NULL in it.
@@ -3068,6 +3070,18 @@ MlePlayer::recvToolsInitFinished()
 }
 
 
+// Reads the workprint of a reply of the tool; NULL if it has none.
+static MleDwpItem* readReply(AtkWireMsg* msg)
+{
+    if (msg->getDataLength() <= 0 || !msg->m_msgData ||
+        !memchr(msg->m_msgData, 0, msg->getDataLength()))
+        return NULL;
+    MleDwpInput in;
+    if (in.setBuffer((char*) msg->m_msgData) != 0)
+        return NULL;
+    return MleDwpItem::readAll(&in);
+}
+
 /*****************************************************************************
 * Getting groups from the tools
 *****************************************************************************/
@@ -3086,10 +3100,7 @@ MlePlayer::sendGetWorkprintGroup(const char* id)
         return(NULL);
     }
 
-    // Create an input object - read objects into it.
-    MleDwpInput* in = new MleDwpInput;
-    in->setBuffer((char*) msg->m_msgData);
-    MleDwpItem* item = MleDwpItem::readAll(in);
+    MleDwpItem* item = readReply(msg);
 
     if (!item)
     {
@@ -3097,7 +3108,6 @@ MlePlayer::sendGetWorkprintGroup(const char* id)
     }
 
     // Cleanup and return item.
-    delete in;
     delete msg;
     return((MleDwpGroup*) item);
 }
@@ -3120,10 +3130,7 @@ MlePlayer::sendGetWorkprintScene(const char* id)
         return(NULL);
     }
 
-    // Create an input object - read objects into it.
-    MleDwpInput* in = new MleDwpInput;
-    in->setBuffer((char*) msg->m_msgData);
-    MleDwpItem* item = MleDwpItem::readAll(in);
+    MleDwpItem* item = readReply(msg);
 
     if (!item)
     {
@@ -3131,7 +3138,6 @@ MlePlayer::sendGetWorkprintScene(const char* id)
     }
 
     // Cleanup and return item.
-    delete in;
     delete msg;
     return((MleDwpScene*) item);
 }
@@ -3159,16 +3165,13 @@ MlePlayer::sendGetWorkprintMediaRef(const char* id)
     // Send msg over wire.
     AtkWireMsg* msg = m_wire->sendSyncMsg(this, m_objID, "GetMediaRef", (void*) id,
         strlen(id)+1);
-    if (!msg || !msg->m_msgData)
+    if (!msg)
     {
         printf("PLAYER ERROR: could not get workprint MediaRef %s\n", id);
         return(NULL);
     }
 
-    // Create an input object - read objects into it
-    MleDwpInput* in = new MleDwpInput;
-    in->setBuffer((char*) msg->m_msgData);
-    MleDwpItem* item = MleDwpItem::readAll(in);
+    MleDwpItem* item = readReply(msg);
 
     if (!item)
     {
@@ -3176,7 +3179,6 @@ MlePlayer::sendGetWorkprintMediaRef(const char* id)
     }
 
     // Cleanup and return item.
-    delete in;
     delete msg;
     if (!item) return(NULL);
     // XXX problem - we will only end up freeing the first child
@@ -3367,10 +3369,7 @@ MlePlayer::sendGetWorkprintSet(const char* setName)
         return(NULL);
     }
 
-    // Create an input object - read objects into it
-    MleDwpInput* in = new MleDwpInput;
-    in->setBuffer((char*) msg->m_msgData);
-    MleDwpItem* item = MleDwpItem::readAll(in);
+    MleDwpItem* item = readReply(msg);
 
     if (!item)
     {
@@ -3378,7 +3377,6 @@ MlePlayer::sendGetWorkprintSet(const char* setName)
     }
 
     // Cleanup and return item.
-    delete in;
     delete msg;
     return((MleDwpSet*) item);
 }

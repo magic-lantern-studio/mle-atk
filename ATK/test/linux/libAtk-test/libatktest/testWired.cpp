@@ -237,7 +237,7 @@ TEST(WiredTest, SendIDSendsItsAddressToTheIdentifier)
     AtkWireMsg *got = pipes.tool->recvMsg();
     ASSERT_NE(got, nullptr);
     EXPECT_STREQ(got->m_msgName, "ID");
-    EXPECT_EQ(got->m_destObj, (void *)&object);
+    EXPECT_EQ(static_cast<void *>(got->m_destObj), (void *)&object);
     ASSERT_EQ(got->getDataLength(), (int)sizeof(void *));
     void *sent;
     memcpy(&sent, got->m_msgData, sizeof(sent));

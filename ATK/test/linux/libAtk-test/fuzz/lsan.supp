@@ -1,0 +1,3 @@
+# The registry of wire functions lives as long as the process.
+leak:AtkWireFunc::addToArray
+leak:AtkWireFunc::addToRecvArray

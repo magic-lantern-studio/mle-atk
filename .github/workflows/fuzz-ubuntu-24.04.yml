@@ -1,0 +1,97 @@
+name: Fuzz (Ubuntu 24.04)
+
+# Fuzz what a player reads from the other process (the decoders of the message
+# parameters, the wire and deliverMsg) with libFuzzer, AddressSanitizer and
+# UndefinedBehaviorSanitizer, once a week (and when started by hand). The
+# inputs that crash are uploaded.
+on:
+  schedule:
+    - cron: "37 5 * * 0"
+  workflow_dispatch:
+    inputs:
+      seconds:
+        description: "Seconds to fuzz"
+        default: "600"
+
+env:
+  MLE_ROOT: ${{ github.workspace }}/MagicLantern
+  FUZZ_DIR: ATK/test/linux/libAtk-test
+  # fuzzer-no-link: the fuzzer follows the coverage of the library too.
+  SANITIZE: -fsanitize=fuzzer-no-link,address,undefined -fno-sanitize=vptr -fno-omit-frame-pointer
+
+jobs:
+  fuzz:
+    name: libFuzzer (${{ github.event.inputs.seconds || '300' }} s)
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential clang cmake libgtest-dev freeglut3-dev libfreeimage-dev \
+            libx11-dev libxt-dev libxmu-dev libxi-dev libxpm-dev libmotif-dev
+
+      # The artifact of the build run that started this one (or of the newest
+      # build, when started by hand), so that the ATK and the libraries it was
+      # built with are the ones that are tested, and the loaders library of the
+      # newest mle-loaders. gh does not overwrite a file, so the loaders are
+      # downloaded apart and only their library is copied.
+      - name: Download the ATK and the loaders
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download \
+            --repo ${{ github.repository }} \
+            --name mle-atk-ubuntu-24.04-Debug \
+            --dir "$MLE_ROOT"
+          gh run download \
+            --repo magic-lantern-studio/mle-loaders \
+            --name mle-loaders-ubuntu-24.04-Debug \
+            --dir loaders
+          cp -a loaders/lib/rehearsal/libmlloaders* "$MLE_ROOT/lib/rehearsal"
+          ls "$MLE_ROOT/lib/rehearsal"
+
+      # A Debug library, so that assertions are on. It replaces the one of the
+      # artifact.
+      - name: Build and install the ATK with the sanitizers
+        env:
+          CC: clang
+          CXX: clang++
+        run: |
+          cmake -S ATK/linux/rehearsal -B build/lib -G "Unix Makefiles" \
+            -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_FLAGS="$SANITIZE" \
+            -DCMAKE_INSTALL_PREFIX="$MLE_ROOT" -DCMAKE_PREFIX_PATH="$MLE_ROOT"
+          cmake --build build/lib --parallel 4
+          cmake --install build/lib
+
+      - name: Build the fuzzer
+        env:
+          CC: clang
+          CXX: clang++
+        run: |
+          cmake -S $FUZZ_DIR -B build/test -G "Unix Makefiles" \
+            -DCMAKE_BUILD_TYPE=Debug -DATKTEST_LIBFUZZER=ON \
+            -DCMAKE_CXX_FLAGS="$SANITIZE" \
+            -DCMAKE_PREFIX_PATH="$MLE_ROOT"
+          cmake --build build/test --parallel 4 --target fuzzAtk
+
+      - name: Fuzz
+        env:
+          LSAN_OPTIONS: suppressions=${{ github.workspace }}/ATK/test/linux/libAtk-test/fuzz/lsan.supp
+        run: |
+          export LD_LIBRARY_PATH="$MLE_ROOT/lib/rehearsal:$MLE_ROOT/lib"
+          mkdir -p corpus-new crashes
+          build/test/fuzzAtk corpus-new $FUZZ_DIR/fuzz/seeds \
+            -dict=$FUZZ_DIR/fuzz/atk.dict \
+            -max_total_time=${{ github.event.inputs.seconds || '300' }} \
+            -artifact_prefix=crashes/ -timeout=20
+
+      - name: Upload crashes
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fuzz-crashes
+          path: crashes/

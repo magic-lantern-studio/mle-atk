@@ -45,7 +45,7 @@ namespace {
 
 void returnsNormally() {}
 void exitsWith7() { _exit(7); }
-void raisesSegv() { raise(SIGSEGV); }
+void raisesSegv() { signal(SIGSEGV, SIG_DFL); raise(SIGSEGV); }
 void loopsForEver() { for (;;) pause(); }
 void throws() { throw 1; }
 

@@ -174,6 +174,28 @@ if (ATK_STAGE_TESTS)
     Threads::Threads)
 endif()
 
+# The fuzz target of what a player reads from the other process
+# (fuzz/fuzzAtk.cxx). With -DATKTEST_LIBFUZZER=ON and clang it is a libFuzzer
+# fuzzer; otherwise it is built with a driver that replays the files it is given
+# (and can mutate them), and ctest replays the seeds in fuzz/seeds through it.
+option(ATKTEST_LIBFUZZER "Build fuzzAtk with libFuzzer (needs clang)" OFF)
+add_executable(fuzzAtk fuzz/fuzzAtk.cxx)
+target_include_directories(fuzzAtk PRIVATE libatktest $ENV{MLE_ROOT}/include)
+target_link_libraries(fuzzAtk
+  ${ATK_LIBRARIES}
+  ${X11_X11_LIB}
+  ${CMAKE_DL_LIBS}
+  Threads::Threads)
+if (ATKTEST_LIBFUZZER)
+  if (NOT CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+    message(FATAL_ERROR "ATKTEST_LIBFUZZER needs clang (libFuzzer)")
+  endif()
+  target_compile_options(fuzzAtk PRIVATE -fsanitize=fuzzer)
+  target_link_options(fuzzAtk PRIVATE -fsanitize=fuzzer)
+else()
+  target_sources(fuzzAtk PRIVATE fuzz/standaloneDriver.cxx)
+endif()
+
 # Register each test with ctest, so a failure is reported for the test that
 # failed and tests can be selected with "ctest -R". A test of the stage has
 # Display in the name of its fixture (ctest -E Display).
@@ -182,7 +204,16 @@ enable_testing()
 gtest_discover_tests(exampleProgram
   DISCOVERY_TIMEOUT 30
   PROPERTIES ENVIRONMENT
-    "MLE_ROOT=$ENV{MLE_ROOT};LD_LIBRARY_PATH=${ATK_LIB_DIR}:$ENV{MLE_ROOT}/lib")
+    "MLE_ROOT=$ENV{MLE_ROOT};LD_LIBRARY_PATH=${ATK_LIB_DIR}:$ENV{MLE_ROOT}/lib;LSAN_OPTIONS=suppressions=${CMAKE_CURRENT_SOURCE_DIR}/fuzz/lsan.supp")
+
+if (NOT ATKTEST_LIBFUZZER)
+  file(GLOB FUZZ_SEEDS ${CMAKE_CURRENT_SOURCE_DIR}/fuzz/seeds/*)
+  list(SORT FUZZ_SEEDS)
+  add_test(NAME fuzz-replay COMMAND fuzzAtk ${FUZZ_SEEDS})
+  add_test(NAME fuzz-mutate COMMAND fuzzAtk -mutate=20000 -seed=1 ${FUZZ_SEEDS})
+  set_tests_properties(fuzz-replay fuzz-mutate PROPERTIES TIMEOUT 600 ENVIRONMENT
+    "MLE_ROOT=$ENV{MLE_ROOT};LD_LIBRARY_PATH=${ATK_LIB_DIR}:$ENV{MLE_ROOT}/lib;LSAN_OPTIONS=suppressions=${CMAKE_CURRENT_SOURCE_DIR}/fuzz/lsan.supp")
+endif()
 
 if (ATK_STAGE_TESTS)
   get_filename_component(COIN_LIB_DIR ${COIN_LIBRARY} DIRECTORY)
