@@ -42,6 +42,7 @@
 // COPYRIGHT_END
 
 // Include Magic Lantern Player header files. 
+#include <memory>
 #include "mle/MlePlayer.h"
 
 // Include Magic Lantern Authoring Toolkit header files.
@@ -95,6 +96,16 @@
 // if the compiler allows this.
 
 #define MAX_NAME_LENGTH 200
+
+// The data of a message that is one string, or NULL if there is none.
+static char* stringData(AtkWireMsg* msg)
+{
+    if (msg->getDataLength() > 0 && msg->m_msgData &&
+		memchr(msg->m_msgData, 0, msg->getDataLength()))
+		return (char*) msg->m_msgData;
+    printf("MlePlayer::deliverMsg - %s has no string\n", msg->m_msgName);
+    return NULL;
+}
 
 /*****************************************************************************
 * Constructor, destructor, creation
@@ -230,6 +241,9 @@ MlePlayer::deliverMsg(AtkWireMsg* msg)
     // Check for errors.
     if (!msg) return(0);
 
+    // The message is the receiver\'s to free.
+    std::unique_ptr<AtkWireMsg> owner(msg);
+
     // XXX - shouldn't all these strings be constants instead? Why not
     // include the header files from authoring/wirefuncs?
 
@@ -290,7 +304,8 @@ MlePlayer::deliverMsg(AtkWireMsg* msg)
         }
 
         // Call find.
-        recvFindActor((char*) msg->m_msgData);
+        char* text = stringData(msg);
+        if (text) recvFindActor(text);
 
     } else if (!strcmp("GetActorPropertyNames", msg->m_msgName))
     {
@@ -299,9 +314,9 @@ MlePlayer::deliverMsg(AtkWireMsg* msg)
         int ret;
 
         actorName[0] = propDataset[0] = NULL;
-        ret = msg->getParam(actorName);
+        ret = msg->getString(actorName, (int) sizeof(actorName));
         if (ret >= 0)
-            ret = msg->getParam(propDataset);
+            ret = msg->getString(propDataset, (int) sizeof(propDataset));
         if (ret < 0)
         {
             printf("MlePlayer::deliverMsg - GetActorPropertyNames failed\n");
@@ -319,9 +334,9 @@ MlePlayer::deliverMsg(AtkWireMsg* msg)
         actorClass[0] = actorName[0] = propName[0] = 0;
 
         // Get and Check parameters.
-        int ret = msg->getParam(actorClass);
-        if (ret >=0) ret = msg->getParam(actorName);
-        if (ret >=0) ret = msg->getParam(propName);
+        int ret = msg->getString(actorClass, (int) sizeof(actorClass));
+        if (ret >=0) ret = msg->getString(actorName, (int) sizeof(actorName));
+        if (ret >=0) ret = msg->getString(propName, (int) sizeof(propName));
         if (ret < 0)
         {
             // Error could not get data.
@@ -342,9 +357,9 @@ MlePlayer::deliverMsg(AtkWireMsg* msg)
 
         // Check parameters.
         int len;
-        int ret = msg->getParam(actorClass);
-        if (ret >=0) ret = msg->getParam(actorName);
-        if (ret >=0) ret = msg->getParam(propName);
+        int ret = msg->getString(actorClass, (int) sizeof(actorClass));
+        if (ret >=0) ret = msg->getString(actorName, (int) sizeof(actorName));
+        if (ret >=0) ret = msg->getString(propName, (int) sizeof(propName));
         if (ret >=0) ret = msg->getParam(data, len);
         if (ret < 0)
         {
@@ -367,8 +382,8 @@ MlePlayer::deliverMsg(AtkWireMsg* msg)
         actorName[0] = newActorName[0] = 0;
 
         // Check parameters.
-        int ret = msg->getParam(actorName);
-        if (ret >=0) ret = msg->getParam(newActorName);
+        int ret = msg->getString(actorName, (int) sizeof(actorName));
+        if (ret >=0) ret = msg->getString(newActorName, (int) sizeof(newActorName));
         if (ret < 0)
         {
             printf("ERROR MlePlayer::deliverMsg - setActorName failed\n");
@@ -389,9 +404,9 @@ MlePlayer::deliverMsg(AtkWireMsg* msg)
         int ret;
 
         actorName[0] = actorClass[0] = NULL;
-        ret = msg->getParam(actorName);
+        ret = msg->getString(actorName, (int) sizeof(actorName));
         if(ret >= 0)
-            ret = msg->getParam(actorClass);
+            ret = msg->getString(actorClass, (int) sizeof(actorClass));
         if(ret < 0) {
             printf("MlePlayer::deliverMsg - GetActorIsA failed\n");
             return 0;
@@ -405,7 +420,7 @@ MlePlayer::deliverMsg(AtkWireMsg* msg)
         char actorName[MAX_NAME_LENGTH];
         MlTransform t;
         
-        int ret = msg->getParam(actorName);
+        int ret = msg->getString(actorName, (int) sizeof(actorName));
         if (ret >=0) ret = msg->getParam(t);
         if (ret < 0)
         {
@@ -419,7 +434,7 @@ MlePlayer::deliverMsg(AtkWireMsg* msg)
     {
         char actorName[MAX_NAME_LENGTH];
         
-        int ret = msg->getParam(actorName);
+        int ret = msg->getString(actorName, (int) sizeof(actorName));
         if (ret < 0)
         {
             printf("ERROR MlePlayer::deliverMsg - SetTransform failed\n");
@@ -436,7 +451,7 @@ MlePlayer::deliverMsg(AtkWireMsg* msg)
         setName[0] = 0;
         int ret = msg->getParam(x);
         if (ret >=0) ret = msg->getParam(y);
-        if (ret >=0) ret = msg->getParam(setName);
+        if (ret >=0) ret = msg->getString(setName, (int) sizeof(setName));
         if (ret < 0)
         {
             printf("ERROR FWPlayer::deliverMsg - pick params incorrect\n");
@@ -460,8 +475,8 @@ MlePlayer::deliverMsg(AtkWireMsg* msg)
         char setName[MAX_NAME_LENGTH];
         char cameraName[MAX_NAME_LENGTH];
         cameraName[0] = setName[0] = 0;
-        int ret = msg->getParam(setName);
-        if (ret >=0) ret = msg->getParam(cameraName);
+        int ret = msg->getString(setName, (int) sizeof(setName));
+        if (ret >=0) ret = msg->getString(cameraName, (int) sizeof(cameraName));
         if (ret < 0) {
             printf("ERROR MlePlayer::deliverMsg - setCamera params incorrect\n");
             return(0);
@@ -471,31 +486,38 @@ MlePlayer::deliverMsg(AtkWireMsg* msg)
 
     } else if (!strcmp("LoadGroup", msg->m_msgName))
     {
-        recvLoadGroup((char*) msg->m_msgData);
+        char* text = stringData(msg);
+        if (text) recvLoadGroup(text);
 
     } else if (!strcmp("UnloadGroup", msg->m_msgName))
     {
-        recvUnloadGroup((char*) msg->m_msgData);
+        char* text = stringData(msg);
+        if (text) recvUnloadGroup(text);
 
     } else if (!strcmp("LoadScene", msg->m_msgName))
     {
-        recvLoadScene((char*) msg->m_msgData);
+        char* text = stringData(msg);
+        if (text) recvLoadScene(text);
 
     } else if (!strcmp("UnloadScene", msg->m_msgName))
     {
-        recvUnloadScene((char*) msg->m_msgData);
+        char* text = stringData(msg);
+        if (text) recvUnloadScene(text);
 
     } else if (!strcmp("UnloadActor", msg->m_msgName))
     {
-        recvUnloadActor((char*) msg->m_msgData);
+        char* text = stringData(msg);
+        if (text) recvUnloadActor(text);
 
     } else if (!strcmp("ActivateManip", msg->m_msgName))
     {
-        recvActivateManip((char*) msg->m_msgData);
+        char* text = stringData(msg);
+        if (text) recvActivateManip(text);
 
     } else if (!strcmp("DeactivateManip", msg->m_msgName))
     {
-        recvDeactivateManip((char*) msg->m_msgData);
+        char* text = stringData(msg);
+        if (text) recvDeactivateManip(text);
 
     } else if (!strcmp("Quit", msg->m_msgName))
     {
@@ -503,7 +525,8 @@ MlePlayer::deliverMsg(AtkWireMsg* msg)
 
     } else if (!strcmp("WorkprintItem", msg->m_msgName))
     {
-        recvWorkprintItem((char*) msg->m_msgData);
+        char* text = stringData(msg);
+        if (text) recvWorkprintItem(text);
 
     } else if (!strcmp("StageEditMode", msg->m_msgName)) 
     {
@@ -546,8 +569,8 @@ MlePlayer::deliverMsg(AtkWireMsg* msg)
         char setName[MAX_NAME_LENGTH];
         actorName[0] = 0;
         setName[0] = 0;
-        int ret = msg->getParam(setName);
-        if (ret >=0) ret = msg->getParam(actorName);
+        int ret = msg->getString(setName, (int) sizeof(setName));
+        if (ret >=0) ret = msg->getString(actorName, (int) sizeof(actorName));
         if (ret >=0) ret = msg->getParam(x);
         if (ret >=0) ret = msg->getParam(y);
         if (ret < 0)
@@ -563,7 +586,7 @@ MlePlayer::deliverMsg(AtkWireMsg* msg)
         // Get and check parameters.
         char actorName[MAX_NAME_LENGTH];
         actorName[0] = 0;
-        int ret = msg->getParam(actorName);
+        int ret = msg->getString(actorName, (int) sizeof(actorName));
         if (ret < 0) {
             printf("ERROR MlePlayer::deliverMsg - resolveEdit params incorrect\n");
             return(0);
@@ -577,8 +600,8 @@ MlePlayer::deliverMsg(AtkWireMsg* msg)
         char actorName[MAX_NAME_LENGTH];
         char propName[MAX_NAME_LENGTH];
         actorName[0] = 0;
-        int ret = msg->getParam(actorName);
-        if (ret >=0) ret = msg->getParam(propName);
+        int ret = msg->getString(actorName, (int) sizeof(actorName));
+        if (ret >=0) ret = msg->getString(propName, (int) sizeof(propName));
         if (ret < 0)
         {
             printf("ERROR MlePlayer::deliverMsg - resolveEditProperty params incorrect\n");
@@ -592,7 +615,7 @@ MlePlayer::deliverMsg(AtkWireMsg* msg)
         // Get and check parameters.
         char setName[MAX_NAME_LENGTH];
         setName[0] = 0;
-        int ret = msg->getParam(setName);
+        int ret = msg->getString(setName, (int) sizeof(setName));
         if (ret < 0)
         {
             printf("ERROR MlePlayer::deliverMsg - getCameraPosition params incorrect\n");
@@ -608,7 +631,7 @@ MlePlayer::deliverMsg(AtkWireMsg* msg)
         setName[0] = 0;
         MlTransform t;
         
-        int ret = msg->getParam(setName);
+        int ret = msg->getString(setName, (int) sizeof(setName));
         if (ret >=0) ret = msg->getParam(t);
         if (ret < 0) {
             printf("ERROR MlePlayer::deliverMsg - setCameraPosition params incorrect\n");
@@ -632,8 +655,8 @@ MlePlayer::deliverMsg(AtkWireMsg* msg)
         actorName[0] = propName[0] = 0;
 
         // Check parameters.
-        int ret = msg->getParam(actorName);
-        if (ret >=0) ret = msg->getParam(propName);
+        int ret = msg->getString(actorName, (int) sizeof(actorName));
+        if (ret >=0) ret = msg->getString(propName, (int) sizeof(propName));
         if (ret < 0) {
             printf("ERROR MlePlayer::deliverMsg - registerProp failed\n");
             return(0);
@@ -649,8 +672,8 @@ MlePlayer::deliverMsg(AtkWireMsg* msg)
         actorName[0] = propName[0] = 0;
 
         // Check parameters.
-        int ret = msg->getParam(actorName);
-        if (ret >=0) ret = msg->getParam(propName);
+        int ret = msg->getString(actorName, (int) sizeof(actorName));
+        if (ret >=0) ret = msg->getString(propName, (int) sizeof(propName));
         if (ret < 0) {
             printf("ERROR MlePlayer::deliverMsg - unregisterProp failed\n");
             return(0);
@@ -665,8 +688,8 @@ MlePlayer::deliverMsg(AtkWireMsg* msg)
         objectName[0] = objectType[0] = 0;
 
         // Check parameters.
-        int ret = msg->getParam(objectType);
-        if (ret >= 0) ret = msg->getParam(objectName);
+        int ret = msg->getString(objectType, (int) sizeof(objectType));
+        if (ret >= 0) ret = msg->getString(objectName, (int) sizeof(objectName));
         if (ret < 0) {
             printf("ERROR MlePlayer::deliverMsg - Functions failed\n");
             return(0);
@@ -683,9 +706,9 @@ MlePlayer::deliverMsg(AtkWireMsg* msg)
         objectType[0] = objectName[0] = functionName[0] = 0;
 
         // Check parameters.
-        int ret = msg->getParam(objectType);
-        if (ret >= 0) ret = msg->getParam(objectName);
-        if (ret >= 0) ret = msg->getParam(functionName);
+        int ret = msg->getString(objectType, (int) sizeof(objectType));
+        if (ret >= 0) ret = msg->getString(objectName, (int) sizeof(objectName));
+        if (ret >= 0) ret = msg->getString(functionName, (int) sizeof(functionName));
         if (ret < 0) {
             printf("ERROR MlePlayer::deliverMsg - FunctionAttributes failed\n");
             return(0);
@@ -700,7 +723,7 @@ MlePlayer::deliverMsg(AtkWireMsg* msg)
         viewerName[0] = 0;
 
         // Check parameters.
-        int ret = msg->getParam(viewerName);
+        int ret = msg->getString(viewerName, (int) sizeof(viewerName));
         if (ret < 0) {
             printf("ERROR MlePlayer::deliverMsg - SetViewer failed\n");
             return(0);
@@ -720,7 +743,7 @@ MlePlayer::deliverMsg(AtkWireMsg* msg)
         editMode[0] = 0;
 
         // Check parameters.
-        int ret = msg->getParam(editMode);
+        int ret = msg->getString(editMode, (int) sizeof(editMode));
         if (ret < 0) {
             printf("ERROR MlePlayer::deliverMsg - SetEditMode failed\n");
             return(0);
@@ -764,7 +787,7 @@ MlePlayer::deliverMsg(AtkWireMsg* msg)
         setName[0] = 0;
 
         // Check parameters.
-        int ret = msg->getParam(setName);
+        int ret = msg->getString(setName, (int) sizeof(setName));
         if (ret < 0) {
             printf("ERROR MlePlayer::deliverMsg - PushSet failed\n");
             return(0);
@@ -779,7 +802,7 @@ MlePlayer::deliverMsg(AtkWireMsg* msg)
         setName[0] = 0;
 
         // Check parameters.
-        int ret = msg->getParam(setName);
+        int ret = msg->getString(setName, (int) sizeof(setName));
         if (ret < 0) {
             printf("ERROR MlePlayer::deliverMsg - PushSetToBottom failed\n");
             return(0);
@@ -794,7 +817,7 @@ MlePlayer::deliverMsg(AtkWireMsg* msg)
         setName[0] = 0;
 
         // Check parameters.
-        int ret = msg->getParam(setName);
+        int ret = msg->getString(setName, (int) sizeof(setName));
         if (ret < 0) {
             printf("ERROR MlePlayer::deliverMsg - PopSet failed\n");
             return(0);
@@ -809,7 +832,7 @@ MlePlayer::deliverMsg(AtkWireMsg* msg)
         setName[0] = 0;
 
         // Check parameters.
-        int ret = msg->getParam(setName);
+        int ret = msg->getString(setName, (int) sizeof(setName));
         if (ret < 0) {
             printf("ERROR MlePlayer::deliverMsg - PopSetToTop failed\n");
             return(0);
@@ -880,8 +903,8 @@ MlePlayer::deliverMsg(AtkWireMsg* msg)
         setName[0] = actorName[0] = 0;
 
         // Check parameters.
-        int ret = msg->getParam(setName);
-        if (ret >= 0)  msg->getParam(actorName);
+        int ret = msg->getString(setName, (int) sizeof(setName));
+        if (ret >= 0) ret = msg->getString(actorName, (int) sizeof(actorName));
         if (ret < 0) {
             printf("ERROR MlePlayer::deliverMsg - PushActor failed\n");
             return(0);
@@ -897,8 +920,8 @@ MlePlayer::deliverMsg(AtkWireMsg* msg)
         setName[0] = actorName[0] = 0;
 
         // Check parameters.
-        int ret = msg->getParam(setName);
-        if (ret >= 0)  msg->getParam(actorName);
+        int ret = msg->getString(setName, (int) sizeof(setName));
+        if (ret >= 0) ret = msg->getString(actorName, (int) sizeof(actorName));
         if (ret < 0) {
             printf("ERROR MlePlayer::deliverMsg - PushActorToBottom failed\n");
             return(0);
@@ -914,8 +937,8 @@ MlePlayer::deliverMsg(AtkWireMsg* msg)
         setName[0] = actorName[0] = 0;
 
         // Check parameters.
-        int ret = msg->getParam(setName);
-        if (ret >= 0)  msg->getParam(actorName);
+        int ret = msg->getString(setName, (int) sizeof(setName));
+        if (ret >= 0) ret = msg->getString(actorName, (int) sizeof(actorName));
         if (ret < 0) {
             printf("ERROR MlePlayer::deliverMsg - PopActor failed\n");
             return(0);
@@ -931,8 +954,8 @@ MlePlayer::deliverMsg(AtkWireMsg* msg)
         setName[0] = actorName[0] = 0;
 
         // Check parameters.
-        int ret = msg->getParam(setName);
-        if (ret >= 0)  msg->getParam(actorName);
+        int ret = msg->getString(setName, (int) sizeof(setName));
+        if (ret >= 0) ret = msg->getString(actorName, (int) sizeof(actorName));
         if (ret < 0) {
             printf("ERROR MlePlayer::deliverMsg - PopActorToTop failed\n");
             return(0);
@@ -949,9 +972,9 @@ MlePlayer::deliverMsg(AtkWireMsg* msg)
         actorName[0] = mode[0] = 0;
 
         // Check parameters.
-        int ret = msg->getParam(setName);
-        if (ret >=0) ret = msg->getParam(actorName);
-        if (ret >=0) ret = msg->getParam(mode);
+        int ret = msg->getString(setName, (int) sizeof(setName));
+        if (ret >=0) ret = msg->getString(actorName, (int) sizeof(actorName));
+        if (ret >=0) ret = msg->getString(mode, (int) sizeof(mode));
         if (ret < 0) {
             printf("ERROR MlePlayer::deliverMsg - SetRenderMode failed\n");
             return(0);
@@ -967,8 +990,8 @@ MlePlayer::deliverMsg(AtkWireMsg* msg)
         setName[0] = actorName[0] = 0;
 
         // Check parameters.
-        int ret = msg->getParam(setName);
-        if (ret >=0) ret = msg->getParam(actorName);
+        int ret = msg->getString(setName, (int) sizeof(setName));
+        if (ret >=0) ret = msg->getString(actorName, (int) sizeof(actorName));
         if (ret < 0) {
             printf("ERROR MlePlayer::deliverMsg - GetRenderMode failed\n");
             return(0);
@@ -983,7 +1006,7 @@ MlePlayer::deliverMsg(AtkWireMsg* msg)
         mode[0] = 0;
 
         // Check parameters.
-        int ret = msg->getParam(mode);
+        int ret = msg->getString(mode, (int) sizeof(mode));
         if (ret < 0) {
             printf("ERROR MlePlayer::deliverMsg - SetGlobalRenderMode failed\n");
             return(0);
@@ -1003,7 +1026,7 @@ MlePlayer::deliverMsg(AtkWireMsg* msg)
         setName[0] = 0;
 
         // Check parameters.
-        int ret = msg->getParam(setName);
+        int ret = msg->getString(setName, (int) sizeof(setName));
         if (ret < 0) {
             printf("ERROR MlePlayer::deliverMsg - GetPerspective failed\n");
             return(0);
@@ -1018,7 +1041,7 @@ MlePlayer::deliverMsg(AtkWireMsg* msg)
         int perspective;
 
         // Check parameters.
-        int ret = msg->getParam(setName);
+        int ret = msg->getString(setName, (int) sizeof(setName));
         if (ret >=0) ret = msg->getParam(perspective);
         if (ret < 0) {
             printf("ERROR MlePlayer::deliverMsg - SetPerspective failed\n");
@@ -1046,7 +1069,7 @@ MlePlayer::deliverMsg(AtkWireMsg* msg)
     {
         char setName[256];
 
-        int ret = msg->getParam(setName);
+        int ret = msg->getString(setName, (int) sizeof(setName));
         if (ret < 0) {
             printf("ERROR MlePlayer::deliverMsg = LoadSet failed.\n");
             return(0);
@@ -1079,8 +1102,8 @@ MlePlayer::deliverMsg(AtkWireMsg* msg)
         oldSetName[0] = newSetName[0] = 0;
 
         // Check parameters.
-        int ret = msg->getParam(oldSetName);
-        if (ret >=0) ret = msg->getParam(newSetName);
+        int ret = msg->getString(oldSetName, (int) sizeof(oldSetName));
+        if (ret >=0) ret = msg->getString(newSetName, (int) sizeof(newSetName));
         if (ret < 0) {
             printf("ERROR MlePlayer::deliverMsg - SetSetName failed\n");
             return(0);
@@ -1094,7 +1117,7 @@ MlePlayer::deliverMsg(AtkWireMsg* msg)
 
     } else
     {
-        return(AtkWired::deliverMsg(msg));
+        return(AtkWired::deliverMsg(owner.release()));
     }
 
     // Default return value.

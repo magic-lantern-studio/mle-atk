@@ -124,6 +124,10 @@ class MLE_ATK_API AtkWireMsg
 
     virtual int getParam(float f[3]);
 
+    // Read a string into a buffer of size bytes. A string that does not fit,
+    // like one that has no end, is an error and leaves the buffer empty.
+    int getString(char* s, int size);
+
 	/**
 	 * Override operator new.
 	 *

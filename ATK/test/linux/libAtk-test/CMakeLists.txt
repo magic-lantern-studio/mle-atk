@@ -100,7 +100,8 @@ set(ATK_TESTS
   libatktest/testWireMsg.cpp
   libatktest/testWire.cpp
   libatktest/testBasicArray.cpp
-  libatktest/testWired.cpp)
+  libatktest/testWired.cpp
+  libatktest/testPlayerProtocol.cpp)
 
 add_executable(exampleProgram exampleProgram/exampleProgram.cpp libatktest/fixtures.cpp ${ATK_TESTS})
 target_include_directories(exampleProgram PRIVATE

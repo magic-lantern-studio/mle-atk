@@ -145,16 +145,16 @@ class MLE_ATK_API MlePlayer : public AtkWired
 		const char* propName, void* data);
 
     // Changing name of actor.
-    int recvSetActorName(char* actorName, char* newActorName);
+    virtual int recvSetActorName(char* actorName, char* newActorName);
 
     // Check type of actor.
     virtual void recvGetActorIsA(const char *actorName,
 		const char *actorClass);
 
     // Actor transformation matrix.
-    int recvSetTransform(char *actorName, MlTransform& t);
+    virtual int recvSetTransform(char *actorName, MlTransform& t);
 
-    int recvGetTransform(char *actorName);
+    virtual int recvGetTransform(char *actorName);
 
     // Finding objects.
     virtual void recvFind(MleDwpType t, const char* name, int findAll);
@@ -269,11 +269,11 @@ class MLE_ATK_API MlePlayer : public AtkWired
     virtual void recvGetHorizonGrid();
 
     // Misc inventor controls.
-    void recvOpenPrefsDialog();
+    virtual void recvOpenPrefsDialog();
 
-    void recvViewAll();
+    virtual void recvViewAll();
 
-    void recvShowDecoration(int onOff);
+    virtual void recvShowDecoration(int onOff);
 
     // Push/pop actors.
     virtual void recvPushActor(char* setName, char* actorName);

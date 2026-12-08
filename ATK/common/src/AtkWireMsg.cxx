@@ -279,6 +279,21 @@ static int stringLength(const char* p, int max)
     return end ? (int) (end - p) : -1;
 }
 
+int
+AtkWireMsg::getString(char* s, int size)
+{
+    int len = (remaining() > 0) ?
+		stringLength(((char*) m_msgData) + m_curParamOffset, remaining()) : -1;
+    if (len < 0 || len >= size)
+	{
+        printf("WM: getString error curParamOffset: %d  dataLength: %d  size: %d\n",
+			 m_curParamOffset, getDataLength(), size);
+		if (size > 0) s[0] = 0;
+		return(-1);
+    }
+    return(getParam(s));
+}
+
 // The caller's buffer must hold the string: its size is not known here.
 int 
 AtkWireMsg::getParam(char* s)
