@@ -27,3 +27,9 @@
 
 /ATK/linux/*_release/
 /ATK/linux/*_debug/
+
+## Linux CMake: the Release and Debug build folders of the unit tests in
+## mle-core-env/build/linux/Makefile.tests
+
+/ATK/test/linux/*_release/
+/ATK/test/linux/*_debug/
