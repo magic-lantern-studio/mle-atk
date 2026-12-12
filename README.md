@@ -12,6 +12,6 @@ GitHub Actions for Windows (Visual Studio 2022): <a href="https://github.com/mag
 GitHub Actions for Ubuntu 24.04: <a href="https://github.com/magic-lantern-studio/mle-atk/actions/workflows/unit-tests-ubuntu-24.04.yml"><img src="https://github.com/magic-lantern-studio/mle-atk/actions/workflows/unit-tests-ubuntu-24.04.yml/badge.svg" alt="Unit Tests (Ubuntu 24.04)"></a>
 
 # Documentation
-Documentation for the Magic Lantern parts libraries can be found on the [project wiki](https://github.com/magic-lantern-studio/mle-atk/wiki).
+Documentation for the Magic Lantern ATK libraries can be found on the [project wiki](https://github.com/magic-lantern-studio/mle-atk/wiki).
 
 The [API reference](https://magic-lantern-studio.github.io/mle-atk/) describes the public headers of the Linux library, libmleatk. It is also available as Unix manual pages.
