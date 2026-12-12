@@ -13,3 +13,5 @@ GitHub Actions for Ubuntu 24.04: <a href="https://github.com/magic-lantern-studi
 
 # Documentation
 Documentation for the Magic Lantern parts libraries can be found on the [project wiki](https://github.com/magic-lantern-studio/mle-atk/wiki).
+
+The [API reference](https://magic-lantern-studio.github.io/mle-atk/) describes the public headers of the Linux library, libmleatk. It is also available as Unix manual pages.
