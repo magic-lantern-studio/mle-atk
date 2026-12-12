@@ -1,0 +1,44 @@
+# Run from the root of the gh-pages branch by doxygen/generate.sh, which sets
+# ATK_SRC to the ATK directory of a checkout of the master branch.
+PROJECT_NAME           = "mle-atk"
+PROJECT_BRIEF          = "Magic Lantern Authoring Tool Kit API"
+PROJECT_NUMBER         = 1.0.0
+
+# The headers the Linux library installs.
+INPUT                  = doxygen/overview.md \
+                         $(ATK_SRC)/common/include/mle/AtkBasicArray.h \
+                         $(ATK_SRC)/common/include/mle/AtkCommonStructs.h \
+                         $(ATK_SRC)/common/include/mle/AtkWired.h \
+                         $(ATK_SRC)/common/include/mle/AtkWireFunc.h \
+                         $(ATK_SRC)/common/include/mle/AtkWire.h \
+                         $(ATK_SRC)/common/include/mle/AtkWireMsg.h \
+                         $(ATK_SRC)/common/include/mle/mleatk_rehearsal.h \
+                         $(ATK_SRC)/linux/include/mle/MlePlayer.h
+STRIP_FROM_PATH        = . \
+                         $(ATK_SRC)/common/include \
+                         $(ATK_SRC)/linux/include
+USE_MDFILE_AS_MAINPAGE = doxygen/overview.md
+
+EXTRACT_ALL            = YES
+JAVADOC_AUTOBRIEF      = YES
+ENABLE_PREPROCESSING   = YES
+MACRO_EXPANSION        = YES
+EXPAND_ONLY_PREDEF     = YES
+# The export macro is empty on Linux, and an array declaration is a class.
+PREDEFINED             = __cplusplus \
+                         __linux__ \
+                         MLE_ATK_API= \
+                         "MLE_DECLARE_ARRAY(name,type)=class name : public AtkBasicArray {};"
+
+OUTPUT_DIRECTORY       = .
+GENERATE_HTML          = YES
+HTML_OUTPUT            = .
+GENERATE_TREEVIEW      = YES
+SEARCHENGINE           = YES
+GENERATE_MAN           = YES
+MAN_OUTPUT             = man
+MAN_EXTENSION          = .3
+MAN_LINKS              = YES
+GENERATE_LATEX         = NO
+HAVE_DOT               = NO
+QUIET                  = YES

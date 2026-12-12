@@ -1,0 +1,68 @@
+.TH "mle/AtkBasicArray.h" 3 "Version 1.0.0" "mle-atk" \" -*- nroff -*-
+.ad l
+.nh
+.SH NAME
+mle/AtkBasicArray.h \- This file contains a class that manages a growable array of objects\&.  
+
+.SH SYNOPSIS
+.br
+.PP
+\fR#include <mle/mlAssert\&.h>\fP
+.br
+\fR#include <mle/mlMalloc\&.h>\fP
+.br
+\fR#include <mle/mleatk_rehearsal\&.h>\fP
+.br
+
+.SS "Classes"
+
+.in +1c
+.ti -1c
+.RI "class \fBAtkBasicArray\fP"
+.br
+.RI "This class is a growable array of objects\&. "
+.in -1c
+.SS "Macros"
+
+.in +1c
+.ti -1c
+.RI "#define \fBMLE_DECLARE_ARRAY\fP(name,  type)"
+.br
+.in -1c
+.SH "Detailed Description"
+.PP 
+This file contains a class that manages a growable array of objects\&. 
+
+
+.SH "Macro Definition Documentation"
+.PP 
+.SS "#define MLE_DECLARE_ARRAY(name, type)"
+\fBValue:\fP.PP
+.nf
+class MLE_ATK_API name : public AtkBasicArray {                                     \\
+  public:                                                                           \\
+    name() : AtkBasicArray(sizeof(type)) { }                                        \\
+    virtual ~name() { }                                                             \\
+                                                                                    \\
+    type& operator[](int i) {                                                       \\
+        MLE_ASSERT(i >= 0 && i < m_length);                                         \\
+        return *((type*)m_base + i);                                                \\
+    }                                                                               \\
+                                                                                    \\
+    void add(type& t) {type v = t; append(1); (*this)[m_length \- 1] = v;}                        \\
+                                                                                    \\
+    void addBefore(int i, type& t) {type v = t; insert(i, 1); (*this)[i] = v;}                  \\
+                                                                                    \\
+    int find(type& t) {return findptr(&t);}                                         \\
+                                                                                    \\
+    void remove(type& t) {AtkBasicArray::remove(find(t));}                          \\
+                                                                                    \\
+    void remove(int index, int count = 1) {AtkBasicArray::remove(index, count);}    \\
+                                                                                    \\
+    void removeAll() {AtkBasicArray::removeAll();}                                  \\
+}
+.fi
+
+.SH "Author"
+.PP 
+Generated automatically by Doxygen for mle-atk from the source code\&.

@@ -1,0 +1,210 @@
+.TH "AtkBasicArray" 3 "Version 1.0.0" "mle-atk" \" -*- nroff -*-
+.ad l
+.nh
+.SH NAME
+AtkBasicArray \- This class is a growable array of objects\&.  
+
+.SH SYNOPSIS
+.br
+.PP
+.PP
+\fR#include <AtkBasicArray\&.h>\fP
+.PP
+Inherited by \fBAtkCreateWireFuncArray\fP, \fBAtkWireFuncArray\fP, and \fBMlePropArray\fP\&.
+.SS "Public Member Functions"
+
+.in +1c
+.ti -1c
+.RI "\fBAtkBasicArray\fP (int elementSize)"
+.br
+.ti -1c
+.RI "virtual \fB~AtkBasicArray\fP ()"
+.br
+.ti -1c
+.RI "\fBAtkBasicArray\fP (const \fBAtkBasicArray\fP &)=delete"
+.br
+.ti -1c
+.RI "\fBAtkBasicArray\fP & \fBoperator=\fP (const \fBAtkBasicArray\fP &)"
+.br
+.ti -1c
+.RI "void \fBinsert\fP (int index, int count=1)"
+.br
+.ti -1c
+.RI "void \fBremove\fP (int index, int count=1)"
+.br
+.ti -1c
+.RI "void \fBappend\fP (int count)"
+.br
+.ti -1c
+.RI "void \fBgrow\fP (int newLength)"
+.br
+.ti -1c
+.RI "void \fBpreAlloc\fP (int newLength)"
+.br
+.ti -1c
+.RI "void \fBshrink\fP (int newLength)"
+.br
+.ti -1c
+.RI "int \fBgetLength\fP ()"
+.br
+.ti -1c
+.RI "void \fBremoveAll\fP ()"
+.br
+.ti -1c
+.RI "void * \fBgetBase\fP ()"
+.br
+.ti -1c
+.RI "void * \fBoperator new\fP (size_t tSize)"
+.br
+.RI "Override operator new\&. "
+.ti -1c
+.RI "void * \fBoperator new[]\fP (size_t tSize)"
+.br
+.RI "Override operator new array\&. "
+.ti -1c
+.RI "void \fBoperator delete\fP (void *p)"
+.br
+.RI "Override operator delete\&. "
+.ti -1c
+.RI "void \fBoperator delete[]\fP (void *p)"
+.br
+.RI "Override operator delete array\&. "
+.in -1c
+.SS "Protected Member Functions"
+
+.in +1c
+.ti -1c
+.RI "int \fBfindptr\fP (void *element)"
+.br
+.in -1c
+.SS "Protected Attributes"
+
+.in +1c
+.ti -1c
+.RI "int \fBm_length\fP"
+.br
+.RI "The number of elements in the array\&. "
+.ti -1c
+.RI "char * \fBm_base\fP"
+.br
+.RI "The base of the array\&. "
+.ti -1c
+.RI "int \fBm_elementSize\fP"
+.br
+.RI "The size of an element, in bytes\&. "
+.ti -1c
+.RI "int \fBm_growBy\fP"
+.br
+.RI "The size to grow the array by, in elements; default is 5\&. "
+.ti -1c
+.RI "int \fBm_space\fP"
+.br
+.RI "The unused space in the array, in elements\&. "
+.in -1c
+.SH "Detailed Description"
+.PP 
+This class is a growable array of objects\&. 
+
+It is designed to be extremely light weight with just enough function for a tinyUI\&. 
+.SH "Constructor & Destructor Documentation"
+.PP 
+.SS "AtkBasicArray::AtkBasicArray (int elementSize)"
+
+.SS "virtual AtkBasicArray::~AtkBasicArray ()\fR [virtual]\fP"
+
+.SS "AtkBasicArray::AtkBasicArray (const \fBAtkBasicArray\fP &)\fR [delete]\fP"
+
+.SH "Member Function Documentation"
+.PP 
+.SS "void AtkBasicArray::append (int count)\fR [inline]\fP"
+
+.SS "int AtkBasicArray::findptr (void * element)\fR [protected]\fP"
+
+.SS "void * AtkBasicArray::getBase ()\fR [inline]\fP"
+
+.SS "int AtkBasicArray::getLength ()\fR [inline]\fP"
+
+.SS "void AtkBasicArray::grow (int newLength)"
+
+.SS "void AtkBasicArray::insert (int index, int count = \fR1\fP)"
+
+.SS "void AtkBasicArray::operator delete (void * p)"
+
+.PP
+Override operator delete\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIp\fP A pointer to the memory to delete\&. 
+.RE
+.PP
+
+.SS "void AtkBasicArray::operator delete[] (void * p)"
+
+.PP
+Override operator delete array\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIp\fP A pointer to the memory to delete\&. 
+.RE
+.PP
+
+.SS "void * AtkBasicArray::operator new (size_t tSize)"
+
+.PP
+Override operator new\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fItSize\fP The size, in bytes, to allocate\&. 
+.RE
+.PP
+
+.SS "void * AtkBasicArray::operator new[] (size_t tSize)"
+
+.PP
+Override operator new array\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fItSize\fP The size, in bytes, to allocate\&. 
+.RE
+.PP
+
+.SS "\fBAtkBasicArray\fP & AtkBasicArray::operator= (const \fBAtkBasicArray\fP &)"
+
+.SS "void AtkBasicArray::preAlloc (int newLength)"
+
+.SS "void AtkBasicArray::remove (int index, int count = \fR1\fP)"
+
+.SS "void AtkBasicArray::removeAll ()\fR [inline]\fP"
+
+.SS "void AtkBasicArray::shrink (int newLength)"
+
+.SH "Member Data Documentation"
+.PP 
+.SS "char* AtkBasicArray::m_base\fR [protected]\fP"
+
+.PP
+The base of the array\&. 
+.SS "int AtkBasicArray::m_elementSize\fR [protected]\fP"
+
+.PP
+The size of an element, in bytes\&. 
+.SS "int AtkBasicArray::m_growBy\fR [protected]\fP"
+
+.PP
+The size to grow the array by, in elements; default is 5\&. 
+.SS "int AtkBasicArray::m_length\fR [protected]\fP"
+
+.PP
+The number of elements in the array\&. 
+.SS "int AtkBasicArray::m_space\fR [protected]\fP"
+
+.PP
+The unused space in the array, in elements\&. 
+
+.SH "Author"
+.PP 
+Generated automatically by Doxygen for mle-atk from the source code\&.

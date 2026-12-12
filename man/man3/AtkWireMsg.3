@@ -1,0 +1,289 @@
+.TH "AtkWireMsg" 3 "Version 1.0.0" "mle-atk" \" -*- nroff -*-
+.ad l
+.nh
+.SH NAME
+AtkWireMsg
+.SH SYNOPSIS
+.br
+.PP
+.PP
+\fR#include <AtkWireMsg\&.h>\fP
+.SS "Public Member Functions"
+
+.in +1c
+.ti -1c
+.RI "\fBAtkWireMsg\fP (void *destObj=0, const char *msgName=0, int waitForReply=0, void *msgData=0, int msgDataLen=0)"
+.br
+.ti -1c
+.RI "virtual \fB~AtkWireMsg\fP ()"
+.br
+.ti -1c
+.RI "virtual void \fBsetMsgName\fP (const char *name)"
+.br
+.ti -1c
+.RI "virtual void \fBsetDestObj\fP (void *destObj)"
+.br
+.ti -1c
+.RI "virtual void * \fBgetStartAddress\fP ()"
+.br
+.ti -1c
+.RI "virtual int \fBgetHeaderLength\fP ()"
+.br
+.ti -1c
+.RI "virtual int \fBgetDataLength\fP ()"
+.br
+.ti -1c
+.RI "virtual void \fBallocMsgData\fP ()"
+.br
+.ti -1c
+.RI "virtual void \fBsetMsgData\fP (void *msgData, int msgDataLen)"
+.br
+.ti -1c
+.RI "virtual int \fBisReplyMsg\fP ()"
+.br
+.ti -1c
+.RI "int \fBisSyncMsg\fP ()"
+.br
+.ti -1c
+.RI "virtual void \fBaddParam\fP (int i)"
+.br
+.ti -1c
+.RI "virtual void \fBaddParam\fP (const char *s)"
+.br
+.ti -1c
+.RI "virtual void \fBaddParam\fP (void *data, int len)"
+.br
+.ti -1c
+.RI "virtual void \fBaddParam\fP (MlTransform &xform)"
+.br
+.ti -1c
+.RI "virtual void \fBaddParam\fP (const char **)"
+.br
+.ti -1c
+.RI "virtual void \fBaddParam\fP (const float f[3])"
+.br
+.ti -1c
+.RI "virtual void \fBresetParam\fP ()"
+.br
+.ti -1c
+.RI "virtual int \fBgetParam\fP (int &i)"
+.br
+.ti -1c
+.RI "virtual int \fBgetParam\fP (char *s)"
+.br
+.ti -1c
+.RI "virtual int \fBgetParam\fP (void *&data, int &len)"
+.br
+.ti -1c
+.RI "virtual int \fBgetParam\fP (void *data)"
+.br
+.ti -1c
+.RI "virtual int \fBgetParam\fP (MlTransform &xform1)"
+.br
+.ti -1c
+.RI "virtual int \fBgetParam\fP (char ***strArray)"
+.br
+.ti -1c
+.RI "virtual int \fBgetParam\fP (float f[3])"
+.br
+.ti -1c
+.RI "int \fBgetString\fP (char *s, int size)"
+.br
+.ti -1c
+.RI "void * \fBoperator new\fP (size_t tSize)"
+.br
+.RI "Override operator new\&. "
+.ti -1c
+.RI "void * \fBoperator new[]\fP (size_t tSize)"
+.br
+.RI "Override operator new array\&. "
+.ti -1c
+.RI "void \fBoperator delete\fP (void *p)"
+.br
+.RI "Override operator delete\&. "
+.ti -1c
+.RI "void \fBoperator delete[]\fP (void *p)"
+.br
+.RI "Override operator delete array\&. "
+.ti -1c
+.RI "virtual void \fBprint\fP (char *headerMsg=0)"
+.br
+.RI "Print out wire msg for debugging purposes\&. "
+.in -1c
+.SS "Public Attributes"
+
+.in +1c
+.ti -1c
+.RI "int \fBm_totalMsgLen\fP"
+.br
+.RI "The total size of the message\&. "
+.ti -1c
+.RI "char \fBm_msgName\fP [\fBMAX_MSG_NAME_LEN\fP]"
+.br
+.RI "The name of the message\&. "
+.ti -1c
+.RI "void * \fBm_destObj\fP"
+.br
+.RI "The object to send the message to\&. "
+.ti -1c
+.RI "char \fBm_waitForReply\fP"
+.br
+.RI "Flag indicating whether to wait for the reply\&. "
+.ti -1c
+.RI "void * \fBm_msgData\fP"
+.br
+.RI "A pointer to the message data\&. "
+.ti -1c
+.RI "\fBAtkWireMsg\fP * \fBm_next\fP"
+.br
+.RI "A pointer to the next message\&. "
+.ti -1c
+.RI "int \fBm_curParamOffset\fP"
+.br
+.RI "The current parameter offset\&. "
+.in -1c
+.SH "Constructor & Destructor Documentation"
+.PP 
+.SS "AtkWireMsg::AtkWireMsg (void * destObj = \fR0\fP, const char * msgName = \fR0\fP, int waitForReply = \fR0\fP, void * msgData = \fR0\fP, int msgDataLen = \fR0\fP)"
+
+.SS "virtual AtkWireMsg::~AtkWireMsg ()\fR [virtual]\fP"
+
+.SH "Member Function Documentation"
+.PP 
+.SS "virtual void AtkWireMsg::addParam (const char **)\fR [virtual]\fP"
+
+.SS "virtual void AtkWireMsg::addParam (const char * s)\fR [virtual]\fP"
+
+.SS "virtual void AtkWireMsg::addParam (const float f[3])\fR [virtual]\fP"
+
+.SS "virtual void AtkWireMsg::addParam (int i)\fR [virtual]\fP"
+
+.SS "virtual void AtkWireMsg::addParam (MlTransform & xform)\fR [virtual]\fP"
+
+.SS "virtual void AtkWireMsg::addParam (void * data, int len)\fR [virtual]\fP"
+
+.SS "virtual void AtkWireMsg::allocMsgData ()\fR [virtual]\fP"
+
+.SS "virtual int AtkWireMsg::getDataLength ()\fR [virtual]\fP"
+
+.SS "virtual int AtkWireMsg::getHeaderLength ()\fR [virtual]\fP"
+
+.SS "virtual int AtkWireMsg::getParam (char *** strArray)\fR [virtual]\fP"
+
+.SS "virtual int AtkWireMsg::getParam (char * s)\fR [virtual]\fP"
+
+.SS "virtual int AtkWireMsg::getParam (float f[3])\fR [virtual]\fP"
+
+.SS "virtual int AtkWireMsg::getParam (int & i)\fR [virtual]\fP"
+
+.SS "virtual int AtkWireMsg::getParam (MlTransform & xform1)\fR [virtual]\fP"
+
+.SS "virtual int AtkWireMsg::getParam (void *& data, int & len)\fR [virtual]\fP"
+
+.SS "virtual int AtkWireMsg::getParam (void * data)\fR [virtual]\fP"
+
+.SS "virtual void * AtkWireMsg::getStartAddress ()\fR [virtual]\fP"
+
+.SS "int AtkWireMsg::getString (char * s, int size)"
+
+.SS "virtual int AtkWireMsg::isReplyMsg ()\fR [virtual]\fP"
+
+.SS "int AtkWireMsg::isSyncMsg ()\fR [inline]\fP"
+
+.SS "void AtkWireMsg::operator delete (void * p)"
+
+.PP
+Override operator delete\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIp\fP A pointer to the memory to delete\&. 
+.RE
+.PP
+
+.SS "void AtkWireMsg::operator delete[] (void * p)"
+
+.PP
+Override operator delete array\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIp\fP A pointer to the memory to delete\&. 
+.RE
+.PP
+
+.SS "void * AtkWireMsg::operator new (size_t tSize)"
+
+.PP
+Override operator new\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fItSize\fP The size, in bytes, to allocate\&. 
+.RE
+.PP
+
+.SS "void * AtkWireMsg::operator new[] (size_t tSize)"
+
+.PP
+Override operator new array\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fItSize\fP The size, in bytes, to allocate\&. 
+.RE
+.PP
+
+.SS "virtual void AtkWireMsg::print (char * headerMsg = \fR0\fP)\fR [virtual]\fP"
+
+.PP
+Print out wire msg for debugging purposes\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIheaderMsg\fP An optional string to print before dumping the msg itself\&. 
+.RE
+.PP
+
+.SS "virtual void AtkWireMsg::resetParam ()\fR [virtual]\fP"
+
+.SS "virtual void AtkWireMsg::setDestObj (void * destObj)\fR [virtual]\fP"
+
+.SS "virtual void AtkWireMsg::setMsgData (void * msgData, int msgDataLen)\fR [virtual]\fP"
+
+.SS "virtual void AtkWireMsg::setMsgName (const char * name)\fR [virtual]\fP"
+
+.SH "Member Data Documentation"
+.PP 
+.SS "int AtkWireMsg::m_curParamOffset"
+
+.PP
+The current parameter offset\&. 
+.SS "void* AtkWireMsg::m_destObj"
+
+.PP
+The object to send the message to\&. 
+.SS "void* AtkWireMsg::m_msgData"
+
+.PP
+A pointer to the message data\&. 
+.SS "char AtkWireMsg::m_msgName[\fBMAX_MSG_NAME_LEN\fP]"
+
+.PP
+The name of the message\&. 
+.SS "\fBAtkWireMsg\fP* AtkWireMsg::m_next"
+
+.PP
+A pointer to the next message\&. 
+.SS "int AtkWireMsg::m_totalMsgLen"
+
+.PP
+The total size of the message\&. 
+.SS "char AtkWireMsg::m_waitForReply"
+
+.PP
+Flag indicating whether to wait for the reply\&. 
+
+.SH "Author"
+.PP 
+Generated automatically by Doxygen for mle-atk from the source code\&.

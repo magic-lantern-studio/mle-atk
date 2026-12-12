@@ -1,0 +1,191 @@
+.TH "AtkWireFunc" 3 "Version 1.0.0" "mle-atk" \" -*- nroff -*-
+.ad l
+.nh
+.SH NAME
+AtkWireFunc
+.SH SYNOPSIS
+.br
+.PP
+.PP
+\fR#include <AtkWireFunc\&.h>\fP
+.SS "Public Member Functions"
+
+.in +1c
+.ti -1c
+.RI "\fBAtkWireFunc\fP ()"
+.br
+.ti -1c
+.RI "virtual \fB~AtkWireFunc\fP ()"
+.br
+.ti -1c
+.RI "virtual \fBAtkWireMsg\fP * \fBsendMsg\fP (\fBAtkWired\fP *wired, \fBAtkWireMsg\fP *msg)"
+.br
+.ti -1c
+.RI "virtual \fBAtkWireMsg\fP * \fBrecvMsg\fP (\fBAtkWired\fP *wired, \fBAtkWireMsg\fP *msg)"
+.br
+.ti -1c
+.RI "void \fBsetRecvCallback\fP (\fBRecvCallback\fP func, void *data=NULL)"
+.br
+.ti -1c
+.RI "\fBRecvCallback\fP \fBgetRecvCallback\fP (void **data)"
+.br
+.ti -1c
+.RI "char * \fBgetName\fP ()"
+.br
+.ti -1c
+.RI "void * \fBoperator new\fP (size_t tSize)"
+.br
+.RI "Override operator new\&. "
+.ti -1c
+.RI "void * \fBoperator new[]\fP (size_t tSize)"
+.br
+.RI "Override operator new array\&. "
+.ti -1c
+.RI "void \fBoperator delete\fP (void *p)"
+.br
+.RI "Override operator delete\&. "
+.ti -1c
+.RI "void \fBoperator delete[]\fP (void *p)"
+.br
+.RI "Override operator delete array\&. "
+.in -1c
+.SS "Static Public Member Functions"
+
+.in +1c
+.ti -1c
+.RI "static \fBAtkWireFunc\fP * \fBfind\fP (const char *name, int fRecv=0)"
+.br
+.ti -1c
+.RI "static \fBAtkWireFunc\fP * \fBfindInArray\fP (const char *name, int fRecv)"
+.br
+.ti -1c
+.RI "static \fBAtkWireFunc\fP * \fBfindRecv\fP (const char *name)"
+.br
+.ti -1c
+.RI "static void \fBaddToArray\fP (const char *name, \fBAtkCreateFunc\fP createFunc)"
+.br
+.ti -1c
+.RI "static void \fBaddToRecvArray\fP (const char *name, \fBAtkCreateFunc\fP createFunc)"
+.br
+.ti -1c
+.RI "static void \fBprintWireFuncs\fP (int recv=0)"
+.br
+.in -1c
+.SS "Protected Attributes"
+
+.in +1c
+.ti -1c
+.RI "\fBRecvCallback\fP \fBm_recvCB\fP"
+.br
+.ti -1c
+.RI "void * \fBm_recvData\fP"
+.br
+.ti -1c
+.RI "char * \fBm_name\fP"
+.br
+.ti -1c
+.RI "int \fBm_sendSynced\fP"
+.br
+.in -1c
+.SS "Static Protected Attributes"
+
+.in +1c
+.ti -1c
+.RI "static \fBAtkCreateWireFuncArray\fP \fBg_wireFuncs\fP"
+.br
+.ti -1c
+.RI "static \fBAtkCreateWireFuncArray\fP \fBg_recvWireFuncs\fP"
+.br
+.in -1c
+.SH "Constructor & Destructor Documentation"
+.PP 
+.SS "AtkWireFunc::AtkWireFunc ()"
+
+.SS "virtual AtkWireFunc::~AtkWireFunc ()\fR [virtual]\fP"
+
+.SH "Member Function Documentation"
+.PP 
+.SS "static void AtkWireFunc::addToArray (const char * name, \fBAtkCreateFunc\fP createFunc)\fR [static]\fP"
+
+.SS "static void AtkWireFunc::addToRecvArray (const char * name, \fBAtkCreateFunc\fP createFunc)\fR [static]\fP"
+
+.SS "static \fBAtkWireFunc\fP * AtkWireFunc::find (const char * name, int fRecv = \fR0\fP)\fR [static]\fP"
+
+.SS "static \fBAtkWireFunc\fP * AtkWireFunc::findInArray (const char * name, int fRecv)\fR [static]\fP"
+
+.SS "static \fBAtkWireFunc\fP * AtkWireFunc::findRecv (const char * name)\fR [static]\fP"
+
+.SS "char * AtkWireFunc::getName ()\fR [inline]\fP"
+
+.SS "\fBRecvCallback\fP AtkWireFunc::getRecvCallback (void ** data)\fR [inline]\fP"
+
+.SS "void AtkWireFunc::operator delete (void * p)"
+
+.PP
+Override operator delete\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIp\fP A pointer to the memory to delete\&. 
+.RE
+.PP
+
+.SS "void AtkWireFunc::operator delete[] (void * p)"
+
+.PP
+Override operator delete array\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIp\fP A pointer to the memory to delete\&. 
+.RE
+.PP
+
+.SS "void * AtkWireFunc::operator new (size_t tSize)"
+
+.PP
+Override operator new\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fItSize\fP The size, in bytes, to allocate\&. 
+.RE
+.PP
+
+.SS "void * AtkWireFunc::operator new[] (size_t tSize)"
+
+.PP
+Override operator new array\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fItSize\fP The size, in bytes, to allocate\&. 
+.RE
+.PP
+
+.SS "static void AtkWireFunc::printWireFuncs (int recv = \fR0\fP)\fR [static]\fP"
+
+.SS "virtual \fBAtkWireMsg\fP * AtkWireFunc::recvMsg (\fBAtkWired\fP * wired, \fBAtkWireMsg\fP * msg)\fR [virtual]\fP"
+
+.SS "virtual \fBAtkWireMsg\fP * AtkWireFunc::sendMsg (\fBAtkWired\fP * wired, \fBAtkWireMsg\fP * msg)\fR [virtual]\fP"
+
+.SS "void AtkWireFunc::setRecvCallback (\fBRecvCallback\fP func, void * data = \fRNULL\fP)\fR [inline]\fP"
+
+.SH "Member Data Documentation"
+.PP 
+.SS "\fBAtkCreateWireFuncArray\fP AtkWireFunc::g_recvWireFuncs\fR [static]\fP, \fR [protected]\fP"
+
+.SS "\fBAtkCreateWireFuncArray\fP AtkWireFunc::g_wireFuncs\fR [static]\fP, \fR [protected]\fP"
+
+.SS "char* AtkWireFunc::m_name\fR [protected]\fP"
+
+.SS "\fBRecvCallback\fP AtkWireFunc::m_recvCB\fR [protected]\fP"
+
+.SS "void* AtkWireFunc::m_recvData\fR [protected]\fP"
+
+.SS "int AtkWireFunc::m_sendSynced\fR [protected]\fP"
+
+
+.SH "Author"
+.PP 
+Generated automatically by Doxygen for mle-atk from the source code\&.

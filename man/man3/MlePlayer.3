@@ -1,0 +1,899 @@
+.TH "MlePlayer" 3 "Version 1.0.0" "mle-atk" \" -*- nroff -*-
+.ad l
+.nh
+.SH NAME
+MlePlayer
+.SH SYNOPSIS
+.br
+.PP
+.PP
+\fR#include <MlePlayer\&.h>\fP
+.PP
+Inherits \fBAtkWired\fP\&.
+.SS "Public Member Functions"
+
+.in +1c
+.ti -1c
+.RI "\fBMlePlayer\fP (\fBAtkWire\fP *wire, void *objID)"
+.br
+.ti -1c
+.RI "\fB~MlePlayer\fP ()"
+.br
+.ti -1c
+.RI "virtual \fBAtkWireMsg\fP * \fBdeliverMsg\fP (\fBAtkWireMsg\fP *msg)"
+.br
+.ti -1c
+.RI "virtual void \fBrecvInit\fP (int w, int h)"
+.br
+.ti -1c
+.RI "virtual int \fBrecvPlay\fP ()"
+.br
+.ti -1c
+.RI "virtual int \fBrecvPause\fP ()"
+.br
+.ti -1c
+.RI "virtual int \fBrecvMoveToTarget\fP ()"
+.br
+.ti -1c
+.RI "virtual int \fBrecvNudge\fP (int dir, int numPixels)"
+.br
+.ti -1c
+.RI "virtual void \fBrecvFindActor\fP (const char *name)"
+.br
+.ti -1c
+.RI "virtual void \fBrecvGetActorPropertyNames\fP (const char *actorName, const char *propDataSet)"
+.br
+.ti -1c
+.RI "virtual void \fBrecvGetActorProperty\fP (const char *actorClass, const char *actorName, const char *propName)"
+.br
+.ti -1c
+.RI "virtual int \fBrecvSetActorProperty\fP (const char *actorClass, const char *actorName, const char *propName, void *data)"
+.br
+.ti -1c
+.RI "virtual int \fBrecvSetActorName\fP (char *actorName, char *newActorName)"
+.br
+.ti -1c
+.RI "virtual void \fBrecvGetActorIsA\fP (const char *actorName, const char *actorClass)"
+.br
+.ti -1c
+.RI "virtual int \fBrecvSetTransform\fP (char *actorName, MlTransform &t)"
+.br
+.ti -1c
+.RI "virtual int \fBrecvGetTransform\fP (char *actorName)"
+.br
+.ti -1c
+.RI "virtual void \fBrecvFind\fP (MleDwpType t, const char *name, int findAll)"
+.br
+.ti -1c
+.RI "virtual void \fBrecvPick\fP (char *setName, int x, int y)"
+.br
+.ti -1c
+.RI "virtual void \fBrecvRefresh\fP ()"
+.br
+.ti -1c
+.RI "virtual void \fBrecvFrameAdvance\fP ()"
+.br
+.ti -1c
+.RI "virtual void \fBrecvSetCamera\fP (char *setName, char *cameraName)"
+.br
+.ti -1c
+.RI "virtual void \fBrecvLoadGroup\fP (void *data)"
+.br
+.ti -1c
+.RI "virtual void \fBrecvUnloadActor\fP (char *actorName)"
+.br
+.ti -1c
+.RI "virtual void \fBrecvUnloadGroup\fP (char *groupName)"
+.br
+.ti -1c
+.RI "virtual void \fBrecvLoadScene\fP (void *data)"
+.br
+.ti -1c
+.RI "virtual void \fBrecvLoadBootScene\fP (void *data)"
+.br
+.ti -1c
+.RI "virtual void \fBrecvUnloadScene\fP (char *sceneName)"
+.br
+.ti -1c
+.RI "virtual void \fBrecvActivateManip\fP (char *actorName)"
+.br
+.ti -1c
+.RI "virtual void \fBrecvDeactivateManip\fP (char *actorName)"
+.br
+.ti -1c
+.RI "virtual void \fBrecvQuit\fP ()"
+.br
+.ti -1c
+.RI "virtual void \fBrecvWorkprintItem\fP (void *data)"
+.br
+.ti -1c
+.RI "virtual void \fBrecvStageEditMode\fP (int x)"
+.br
+.ti -1c
+.RI "virtual void \fBrecvPlacementState\fP (int state)"
+.br
+.ti -1c
+.RI "virtual void \fBrecvResize\fP (int w, int h)"
+.br
+.ti -1c
+.RI "virtual void \fBrecvSetPosition\fP (char *setName, char *actorName, int x, int y)"
+.br
+.ti -1c
+.RI "virtual void \fBrecvResolveEdit\fP (char *actorName, char *propName=NULL)"
+.br
+.ti -1c
+.RI "virtual void \fBrecvGetCameraPosition\fP (char *setName)"
+.br
+.ti -1c
+.RI "virtual void \fBrecvSetCameraPosition\fP (char *setName, MlTransform *t)"
+.br
+.ti -1c
+.RI "virtual void \fBrecvStartStats\fP ()"
+.br
+.ti -1c
+.RI "virtual void \fBrecvEndStats\fP ()"
+.br
+.ti -1c
+.RI "virtual void \fBrecvRegisterProperty\fP (char *actorName, char *propName)"
+.br
+.ti -1c
+.RI "virtual void \fBrecvUnregisterProperty\fP (char *actorName, char *propName)"
+.br
+.ti -1c
+.RI "virtual void \fBrecvGetFunctions\fP (char *objectType, char *objectName)"
+.br
+.ti -1c
+.RI "virtual void \fBrecvGetFunctionAttributes\fP (char *objectType, char *objectName, char *functionName)"
+.br
+.ti -1c
+.RI "virtual void \fBrecvSetViewer\fP (char *viewerName)"
+.br
+.ti -1c
+.RI "virtual void \fBrecvGetViewer\fP ()"
+.br
+.ti -1c
+.RI "virtual void \fBrecvSetEditMode\fP (char *editMode)"
+.br
+.ti -1c
+.RI "virtual void \fBrecvGetEditMode\fP ()"
+.br
+.ti -1c
+.RI "virtual void \fBrecvHasSnappingTarget\fP ()"
+.br
+.ti -1c
+.RI "virtual void \fBrecvGetSnapping\fP ()"
+.br
+.ti -1c
+.RI "virtual void \fBrecvSetSnapping\fP (int mode)"
+.br
+.ti -1c
+.RI "virtual void \fBrecvPushSet\fP (char *setName)"
+.br
+.ti -1c
+.RI "virtual void \fBrecvPushSetToBottom\fP (char *setName)"
+.br
+.ti -1c
+.RI "virtual void \fBrecvPopSet\fP (char *setName)"
+.br
+.ti -1c
+.RI "virtual void \fBrecvPopSetToTop\fP (char *setName)"
+.br
+.ti -1c
+.RI "virtual void \fBrecvSetBackgroundColor\fP (float *f)"
+.br
+.ti -1c
+.RI "virtual void \fBrecvGetBackgroundColor\fP ()"
+.br
+.ti -1c
+.RI "virtual void \fBrecvSetHorizonGrid\fP (int onOff)"
+.br
+.ti -1c
+.RI "virtual void \fBrecvGetHorizonGrid\fP ()"
+.br
+.ti -1c
+.RI "virtual void \fBrecvOpenPrefsDialog\fP ()"
+.br
+.ti -1c
+.RI "virtual void \fBrecvViewAll\fP ()"
+.br
+.ti -1c
+.RI "virtual void \fBrecvShowDecoration\fP (int onOff)"
+.br
+.ti -1c
+.RI "virtual void \fBrecvPushActor\fP (char *setName, char *actorName)"
+.br
+.ti -1c
+.RI "virtual void \fBrecvPushActorToBottom\fP (char *setName, char *actorName)"
+.br
+.ti -1c
+.RI "virtual void \fBrecvPopActor\fP (char *setName, char *actorName)"
+.br
+.ti -1c
+.RI "virtual void \fBrecvPopActorToTop\fP (char *setName, char *actorName)"
+.br
+.ti -1c
+.RI "virtual void \fBrecvSetRenderMode\fP (char *setName, char *actorName, char *mode)"
+.br
+.ti -1c
+.RI "virtual void \fBrecvGetRenderMode\fP (char *setName, char *actorName)"
+.br
+.ti -1c
+.RI "virtual void \fBrecvSetGlobalRenderMode\fP (char *mode)"
+.br
+.ti -1c
+.RI "virtual void \fBrecvGetGlobalRenderMode\fP ()"
+.br
+.ti -1c
+.RI "virtual void \fBrecvSetPerspective\fP (char *setName, int perspectiveOnOff)"
+.br
+.ti -1c
+.RI "virtual void \fBrecvGetPerspective\fP (char *setName)"
+.br
+.ti -1c
+.RI "virtual void \fBrecvLoadSet\fP (const char *setName)"
+.br
+.ti -1c
+.RI "virtual void \fBrecvGetSets\fP (int x, int y)"
+.br
+.ti -1c
+.RI "virtual void \fBrecvReparentWindow\fP (Window w)"
+.br
+.ti -1c
+.RI "virtual void \fBrecvSetSetName\fP (char *oldSetName, char *newSetName)"
+.br
+.ti -1c
+.RI "virtual void \fBrecvToolsInitFinished\fP ()"
+.br
+.ti -1c
+.RI "virtual MleDwpGroup * \fBsendGetWorkprintGroup\fP (const char *id)"
+.br
+.ti -1c
+.RI "virtual MleDwpScene * \fBsendGetWorkprintScene\fP (const char *id)"
+.br
+.ti -1c
+.RI "virtual int \fBsendLoadWorkprint\fP (const char *filename)"
+.br
+.ti -1c
+.RI "virtual int \fBsendWindow\fP (Window w)"
+.br
+.ti -1c
+.RI "virtual MleDwpMediaRef * \fBsendGetWorkprintMediaRef\fP (const char *id)"
+.br
+.ti -1c
+.RI "virtual int \fBsendPick\fP (char *setName, char *actorName)"
+.br
+.ti -1c
+.RI "virtual int \fBsendUnpick\fP (char *setName, char *actorName)"
+.br
+.ti -1c
+.RI "virtual int \fBsendManip\fP (char *manipTypeStr, char *actorName, MlTransform *t, int is3d=1)"
+.br
+.ti -1c
+.RI "virtual int \fBsendPropertyChange\fP (MleActor *actor, char *propertyName)"
+.br
+.ti -1c
+.RI "virtual int \fBsendDoubleClick\fP (MleActor *actor, int keymask)"
+.br
+.ti -1c
+.RI "virtual MleDwpSet * \fBsendGetWorkprintSet\fP (const char *setName)"
+.br
+.ti -1c
+.RI "virtual int \fBsendStats\fP (int time)"
+.br
+.ti -1c
+.RI "virtual int \fBsendRightMouse\fP (XEvent *e)"
+.br
+.ti -1c
+.RI "void \fBsetInitWindowCB\fP (void(*func)(void *), void *data=NULL)"
+.br
+.ti -1c
+.RI "void \fBsetRefreshCB\fP (void(*func)(void *), void *data=NULL)"
+.br
+.ti -1c
+.RI "void \fBsetFrameAdvanceCB\fP (void(*func)(void *), void *data=NULL)"
+.br
+.ti -1c
+.RI "void \fBsetToolsInitFinishedCB\fP (void(*func)(void *), void *data=NULL)"
+.br
+.ti -1c
+.RI "Window \fBgetWID\fP ()"
+.br
+.ti -1c
+.RI "VisualID \fBgetVID\fP ()"
+.br
+.ti -1c
+.RI "int \fBisRunning\fP ()"
+.br
+.ti -1c
+.RI "int \fBhasQuit\fP ()"
+.br
+.ti -1c
+.RI "int \fBgetSendStats\fP ()"
+.br
+.ti -1c
+.RI "int \fBgetErrorFD\fP ()"
+.br
+.ti -1c
+.RI "void \fBsetErrorFD\fP (int fd)"
+.br
+.ti -1c
+.RI "virtual void \fBregisterWithStage\fP ()"
+.br
+.ti -1c
+.RI "int \fBgetPrefWidth\fP ()"
+.br
+.ti -1c
+.RI "int \fBgetPrefHeight\fP ()"
+.br
+.ti -1c
+.RI "void \fBregisterProp\fP (MleActor *actor, const char *prop)"
+.br
+.ti -1c
+.RI "void \fBunregisterProp\fP (MleActor *actor, const char *prop)"
+.br
+.ti -1c
+.RI "void \fBnotifyPropChanged\fP (void)"
+.br
+.ti -1c
+.RI "virtual int \fBcreateLoadSceneRetMsg\fP (\fBAtkWireMsg\fP *msg, MleDwpScene *wpScene, MleScene *scene)"
+.br
+.ti -1c
+.RI "virtual int \fBcreateLoadBootSceneRetMsg\fP (\fBAtkWireMsg\fP *msg, MleDwpItem *items, MleScene *scene)"
+.br
+.ti -1c
+.RI "virtual MleGroup * \fBfindGroupInScene\fP (MleDwpGroup *group, MleScene *scene)"
+.br
+.ti -1c
+.RI "virtual int \fBcreateLoadGroupRetMsg\fP (\fBAtkWireMsg\fP *msg, MleDwpGroup *wpGroup, MleGroup *group)"
+.br
+.ti -1c
+.RI "virtual MleActor * \fBfindActorInGroup\fP (MleDwpActor *actor, MleGroup *group)"
+.br
+.in -1c
+
+Public Member Functions inherited from \fBAtkWired\fP
+.in +1c
+.ti -1c
+.RI "\fBAtkWired\fP (const char *name, \fBAtkWire\fP *wire, void *objID)"
+.br
+.ti -1c
+.RI "virtual \fB~AtkWired\fP ()"
+.br
+.ti -1c
+.RI "virtual \fBAtkWireMsg\fP * \fBrecvAndDeliverMsg\fP ()"
+.br
+.ti -1c
+.RI "virtual int \fBgetFD\fP ()"
+.br
+.ti -1c
+.RI "virtual void \fBsendID\fP ()"
+.br
+.ti -1c
+.RI "virtual int \fBpendingMsgs\fP ()"
+.br
+.ti -1c
+.RI "virtual \fBAtkWireFunc\fP * \fBfind\fP (const char *name, int recv=0)"
+.br
+.ti -1c
+.RI "virtual \fBAtkWireFunc\fP * \fBfindRecv\fP (const char *name)"
+.br
+.ti -1c
+.RI "virtual \fBAtkWireFunc\fP * \fBfindInArray\fP (const char *name, int recv)"
+.br
+.ti -1c
+.RI "virtual void \fBaddToArray\fP (\fBAtkWireFunc\fP *wf)"
+.br
+.ti -1c
+.RI "virtual void \fBaddToRecvArray\fP (\fBAtkWireFunc\fP *wf)"
+.br
+.ti -1c
+.RI "char * \fBgetName\fP ()"
+.br
+.ti -1c
+.RI "\fBAtkWire\fP * \fBgetWire\fP ()"
+.br
+.ti -1c
+.RI "void \fBsetWire\fP (\fBAtkWire\fP *w)"
+.br
+.ti -1c
+.RI "pid_t \fBgetPID\fP ()"
+.br
+.ti -1c
+.RI "void \fBsetPID\fP (pid_t p)"
+.br
+.ti -1c
+.RI "void * \fBgetObjID\fP ()"
+.br
+.ti -1c
+.RI "void * \fBgetUserData\fP ()"
+.br
+.ti -1c
+.RI "void * \fBgetUserData2\fP ()"
+.br
+.ti -1c
+.RI "void \fBsetUserData\fP (void *d)"
+.br
+.ti -1c
+.RI "void \fBsetUserData2\fP (void *d)"
+.br
+.ti -1c
+.RI "void \fBsetParentData\fP (void *d)"
+.br
+.ti -1c
+.RI "void * \fBgetParentData\fP ()"
+.br
+.ti -1c
+.RI "void \fBsetWindowData\fP (int d)"
+.br
+.ti -1c
+.RI "int \fBgetWindowData\fP ()"
+.br
+.ti -1c
+.RI "void \fBprintWireFuncs\fP (int recv)"
+.br
+.ti -1c
+.RI "void * \fBoperator new\fP (size_t tSize)"
+.br
+.RI "Override operator new\&. "
+.ti -1c
+.RI "void * \fBoperator new[]\fP (size_t tSize)"
+.br
+.RI "Override operator new array\&. "
+.ti -1c
+.RI "void \fBoperator delete\fP (void *p)"
+.br
+.RI "Override operator delete\&. "
+.ti -1c
+.RI "void \fBoperator delete[]\fP (void *p)"
+.br
+.RI "Override operator delete array\&. "
+.in -1c
+.SS "Static Public Member Functions"
+
+.in +1c
+.ti -1c
+.RI "static \fBMlePlayer\fP * \fBcreate\fP (int argc, char *argv[])"
+.br
+.ti -1c
+.RI "static void \fBpickCB\fP (MleActor *actor, void *clientData)"
+.br
+.ti -1c
+.RI "static void \fBunpickCB\fP (MleActor *actor, void *clientData)"
+.br
+.ti -1c
+.RI "static void \fBstartManipCB\fP (MleActor *actor, void *clientData)"
+.br
+.ti -1c
+.RI "static void \fBmanipCB\fP (MleActor *actor, void *clientData)"
+.br
+.ti -1c
+.RI "static void \fBendManipCB\fP (MleActor *actor, void *clientData)"
+.br
+.ti -1c
+.RI "static void \fBdoubleClickCB\fP (MleActor *actor, void *clientData)"
+.br
+.ti -1c
+.RI "static void \fBrightMouseCB\fP (XEvent *e, void *clientData)"
+.br
+.in -1c
+.SS "Protected Types"
+
+.in +1c
+.ti -1c
+.RI "enum \fBMlePlacementState\fP { \fBON_BACKGROUND\fP, \fBFLOATING\fP }"
+.br
+.in -1c
+.SS "Protected Member Functions"
+
+.in +1c
+.ti -1c
+.RI "int \fBgetPropInfo\fP (MleActor *actor, const char *property, void **data, int &length) const"
+.br
+.in -1c
+.SS "Static Protected Member Functions"
+
+.in +1c
+.ti -1c
+.RI "static void \fBsignalHandler\fP (int signal,\&.\&.\&.)"
+.br
+.in -1c
+.SS "Protected Attributes"
+
+.in +1c
+.ti -1c
+.RI "Window \fBm_wid\fP"
+.br
+.ti -1c
+.RI "VisualID \fBm_vid\fP"
+.br
+.ti -1c
+.RI "int \fBm_running\fP"
+.br
+.ti -1c
+.RI "int \fBm_quit\fP"
+.br
+.ti -1c
+.RI "void(* \fBinitWindowCB\fP )(void *)"
+.br
+.ti -1c
+.RI "void(* \fBrefreshCB\fP )(void *)"
+.br
+.ti -1c
+.RI "void(* \fBframeAdvanceCB\fP )(void *)"
+.br
+.ti -1c
+.RI "void(* \fBtoolsInitFinishedCB\fP )(void *)"
+.br
+.ti -1c
+.RI "void * \fBinitWindowData\fP"
+.br
+.ti -1c
+.RI "void * \fBrefreshData\fP"
+.br
+.ti -1c
+.RI "void * \fBframeAdvanceData\fP"
+.br
+.ti -1c
+.RI "void * \fBtoolsInitFinishedData\fP"
+.br
+.ti -1c
+.RI "int \fBm_prefWidth\fP"
+.br
+.ti -1c
+.RI "int \fBm_prefHeight\fP"
+.br
+.ti -1c
+.RI "int \fBm_curStageEditMode\fP"
+.br
+.ti -1c
+.RI "int \fBm_curPlacementState\fP"
+.br
+.ti -1c
+.RI "int \fBm_sendStats\fP"
+.br
+.ti -1c
+.RI "\fBMlePropArray\fP \fBm_propArray\fP"
+.br
+.ti -1c
+.RI "int \fBm_errorFD\fP"
+.br
+.in -1c
+
+Protected Attributes inherited from \fBAtkWired\fP
+.in +1c
+.ti -1c
+.RI "\fBAtkWire\fP * \fBm_wire\fP"
+.br
+.ti -1c
+.RI "void * \fBm_objID\fP"
+.br
+.ti -1c
+.RI "char * \fBm_name\fP"
+.br
+.ti -1c
+.RI "pid_t \fBm_pid\fP"
+.br
+.ti -1c
+.RI "void * \fBm_userData\fP"
+.br
+.ti -1c
+.RI "void * \fBm_userData2\fP"
+.br
+.ti -1c
+.RI "void * \fBm_parentData\fP"
+.br
+.ti -1c
+.RI "int \fBm_windowData\fP"
+.br
+.ti -1c
+.RI "\fBAtkWireFuncArray\fP \fBm_wireFuncs\fP"
+.br
+.ti -1c
+.RI "\fBAtkWireFuncArray\fP \fBm_recvWireFuncs\fP"
+.br
+.in -1c
+.SH "Member Enumeration Documentation"
+.PP 
+.SS "enum \fBMlePlayer::MlePlacementState\fP\fR [protected]\fP"
+
+.PP
+\fBEnumerator\fP
+.in +1c
+.TP
+\fB\fION_BACKGROUND \fP\fP
+.TP
+\fB\fIFLOATING \fP\fP
+.SH "Constructor & Destructor Documentation"
+.PP 
+.SS "MlePlayer::MlePlayer (\fBAtkWire\fP * wire, void * objID)"
+
+.SS "MlePlayer::~MlePlayer ()"
+
+.SH "Member Function Documentation"
+.PP 
+.SS "static \fBMlePlayer\fP * MlePlayer::create (int argc, char * argv[])\fR [static]\fP"
+
+.SS "virtual int MlePlayer::createLoadBootSceneRetMsg (\fBAtkWireMsg\fP * msg, MleDwpItem * items, MleScene * scene)\fR [virtual]\fP"
+
+.SS "virtual int MlePlayer::createLoadGroupRetMsg (\fBAtkWireMsg\fP * msg, MleDwpGroup * wpGroup, MleGroup * group)\fR [virtual]\fP"
+
+.SS "virtual int MlePlayer::createLoadSceneRetMsg (\fBAtkWireMsg\fP * msg, MleDwpScene * wpScene, MleScene * scene)\fR [virtual]\fP"
+
+.SS "virtual \fBAtkWireMsg\fP * MlePlayer::deliverMsg (\fBAtkWireMsg\fP * msg)\fR [virtual]\fP"
+
+.PP
+Reimplemented from \fBAtkWired\fP\&.
+.SS "static void MlePlayer::doubleClickCB (MleActor * actor, void * clientData)\fR [static]\fP"
+
+.SS "static void MlePlayer::endManipCB (MleActor * actor, void * clientData)\fR [static]\fP"
+
+.SS "virtual MleActor * MlePlayer::findActorInGroup (MleDwpActor * actor, MleGroup * group)\fR [virtual]\fP"
+
+.SS "virtual MleGroup * MlePlayer::findGroupInScene (MleDwpGroup * group, MleScene * scene)\fR [virtual]\fP"
+
+.SS "int MlePlayer::getErrorFD ()\fR [inline]\fP"
+
+.SS "int MlePlayer::getPrefHeight ()\fR [inline]\fP"
+
+.SS "int MlePlayer::getPrefWidth ()\fR [inline]\fP"
+
+.SS "int MlePlayer::getPropInfo (MleActor * actor, const char * property, void ** data, int & length) const\fR [protected]\fP"
+
+.SS "int MlePlayer::getSendStats ()\fR [inline]\fP"
+
+.SS "VisualID MlePlayer::getVID ()\fR [inline]\fP"
+
+.SS "Window MlePlayer::getWID ()\fR [inline]\fP"
+
+.SS "int MlePlayer::hasQuit ()\fR [inline]\fP"
+
+.SS "int MlePlayer::isRunning ()\fR [inline]\fP"
+
+.SS "static void MlePlayer::manipCB (MleActor * actor, void * clientData)\fR [static]\fP"
+
+.SS "void MlePlayer::notifyPropChanged (void)"
+
+.SS "static void MlePlayer::pickCB (MleActor * actor, void * clientData)\fR [static]\fP"
+
+.SS "virtual void MlePlayer::recvActivateManip (char * actorName)\fR [virtual]\fP"
+
+.SS "virtual void MlePlayer::recvDeactivateManip (char * actorName)\fR [virtual]\fP"
+
+.SS "virtual void MlePlayer::recvEndStats ()\fR [virtual]\fP"
+
+.SS "virtual void MlePlayer::recvFind (MleDwpType t, const char * name, int findAll)\fR [virtual]\fP"
+
+.SS "virtual void MlePlayer::recvFindActor (const char * name)\fR [virtual]\fP"
+
+.SS "virtual void MlePlayer::recvFrameAdvance ()\fR [virtual]\fP"
+
+.SS "virtual void MlePlayer::recvGetActorIsA (const char * actorName, const char * actorClass)\fR [virtual]\fP"
+
+.SS "virtual void MlePlayer::recvGetActorProperty (const char * actorClass, const char * actorName, const char * propName)\fR [virtual]\fP"
+
+.SS "virtual void MlePlayer::recvGetActorPropertyNames (const char * actorName, const char * propDataSet)\fR [virtual]\fP"
+
+.SS "virtual void MlePlayer::recvGetBackgroundColor ()\fR [virtual]\fP"
+
+.SS "virtual void MlePlayer::recvGetCameraPosition (char * setName)\fR [virtual]\fP"
+
+.SS "virtual void MlePlayer::recvGetEditMode ()\fR [virtual]\fP"
+
+.SS "virtual void MlePlayer::recvGetFunctionAttributes (char * objectType, char * objectName, char * functionName)\fR [virtual]\fP"
+
+.SS "virtual void MlePlayer::recvGetFunctions (char * objectType, char * objectName)\fR [virtual]\fP"
+
+.SS "virtual void MlePlayer::recvGetGlobalRenderMode ()\fR [virtual]\fP"
+
+.SS "virtual void MlePlayer::recvGetHorizonGrid ()\fR [virtual]\fP"
+
+.SS "virtual void MlePlayer::recvGetPerspective (char * setName)\fR [virtual]\fP"
+
+.SS "virtual void MlePlayer::recvGetRenderMode (char * setName, char * actorName)\fR [virtual]\fP"
+
+.SS "virtual void MlePlayer::recvGetSets (int x, int y)\fR [virtual]\fP"
+
+.SS "virtual void MlePlayer::recvGetSnapping ()\fR [virtual]\fP"
+
+.SS "virtual int MlePlayer::recvGetTransform (char * actorName)\fR [virtual]\fP"
+
+.SS "virtual void MlePlayer::recvGetViewer ()\fR [virtual]\fP"
+
+.SS "virtual void MlePlayer::recvHasSnappingTarget ()\fR [virtual]\fP"
+
+.SS "virtual void MlePlayer::recvInit (int w, int h)\fR [virtual]\fP"
+
+.SS "virtual void MlePlayer::recvLoadBootScene (void * data)\fR [virtual]\fP"
+
+.SS "virtual void MlePlayer::recvLoadGroup (void * data)\fR [virtual]\fP"
+
+.SS "virtual void MlePlayer::recvLoadScene (void * data)\fR [virtual]\fP"
+
+.SS "virtual void MlePlayer::recvLoadSet (const char * setName)\fR [virtual]\fP"
+
+.SS "virtual int MlePlayer::recvMoveToTarget ()\fR [virtual]\fP"
+
+.SS "virtual int MlePlayer::recvNudge (int dir, int numPixels)\fR [virtual]\fP"
+
+.SS "virtual void MlePlayer::recvOpenPrefsDialog ()\fR [virtual]\fP"
+
+.SS "virtual int MlePlayer::recvPause ()\fR [virtual]\fP"
+
+.SS "virtual void MlePlayer::recvPick (char * setName, int x, int y)\fR [virtual]\fP"
+
+.SS "virtual void MlePlayer::recvPlacementState (int state)\fR [virtual]\fP"
+
+.SS "virtual int MlePlayer::recvPlay ()\fR [virtual]\fP"
+
+.SS "virtual void MlePlayer::recvPopActor (char * setName, char * actorName)\fR [virtual]\fP"
+
+.SS "virtual void MlePlayer::recvPopActorToTop (char * setName, char * actorName)\fR [virtual]\fP"
+
+.SS "virtual void MlePlayer::recvPopSet (char * setName)\fR [virtual]\fP"
+
+.SS "virtual void MlePlayer::recvPopSetToTop (char * setName)\fR [virtual]\fP"
+
+.SS "virtual void MlePlayer::recvPushActor (char * setName, char * actorName)\fR [virtual]\fP"
+
+.SS "virtual void MlePlayer::recvPushActorToBottom (char * setName, char * actorName)\fR [virtual]\fP"
+
+.SS "virtual void MlePlayer::recvPushSet (char * setName)\fR [virtual]\fP"
+
+.SS "virtual void MlePlayer::recvPushSetToBottom (char * setName)\fR [virtual]\fP"
+
+.SS "virtual void MlePlayer::recvQuit ()\fR [virtual]\fP"
+
+.SS "virtual void MlePlayer::recvRefresh ()\fR [virtual]\fP"
+
+.SS "virtual void MlePlayer::recvRegisterProperty (char * actorName, char * propName)\fR [virtual]\fP"
+
+.SS "virtual void MlePlayer::recvReparentWindow (Window w)\fR [virtual]\fP"
+
+.SS "virtual void MlePlayer::recvResize (int w, int h)\fR [virtual]\fP"
+
+.SS "virtual void MlePlayer::recvResolveEdit (char * actorName, char * propName = \fRNULL\fP)\fR [virtual]\fP"
+
+.SS "virtual int MlePlayer::recvSetActorName (char * actorName, char * newActorName)\fR [virtual]\fP"
+
+.SS "virtual int MlePlayer::recvSetActorProperty (const char * actorClass, const char * actorName, const char * propName, void * data)\fR [virtual]\fP"
+
+.SS "virtual void MlePlayer::recvSetBackgroundColor (float * f)\fR [virtual]\fP"
+
+.SS "virtual void MlePlayer::recvSetCamera (char * setName, char * cameraName)\fR [virtual]\fP"
+
+.SS "virtual void MlePlayer::recvSetCameraPosition (char * setName, MlTransform * t)\fR [virtual]\fP"
+
+.SS "virtual void MlePlayer::recvSetEditMode (char * editMode)\fR [virtual]\fP"
+
+.SS "virtual void MlePlayer::recvSetGlobalRenderMode (char * mode)\fR [virtual]\fP"
+
+.SS "virtual void MlePlayer::recvSetHorizonGrid (int onOff)\fR [virtual]\fP"
+
+.SS "virtual void MlePlayer::recvSetPerspective (char * setName, int perspectiveOnOff)\fR [virtual]\fP"
+
+.SS "virtual void MlePlayer::recvSetPosition (char * setName, char * actorName, int x, int y)\fR [virtual]\fP"
+
+.SS "virtual void MlePlayer::recvSetRenderMode (char * setName, char * actorName, char * mode)\fR [virtual]\fP"
+
+.SS "virtual void MlePlayer::recvSetSetName (char * oldSetName, char * newSetName)\fR [virtual]\fP"
+
+.SS "virtual void MlePlayer::recvSetSnapping (int mode)\fR [virtual]\fP"
+
+.SS "virtual int MlePlayer::recvSetTransform (char * actorName, MlTransform & t)\fR [virtual]\fP"
+
+.SS "virtual void MlePlayer::recvSetViewer (char * viewerName)\fR [virtual]\fP"
+
+.SS "virtual void MlePlayer::recvShowDecoration (int onOff)\fR [virtual]\fP"
+
+.SS "virtual void MlePlayer::recvStageEditMode (int x)\fR [virtual]\fP"
+
+.SS "virtual void MlePlayer::recvStartStats ()\fR [virtual]\fP"
+
+.SS "virtual void MlePlayer::recvToolsInitFinished ()\fR [virtual]\fP"
+
+.SS "virtual void MlePlayer::recvUnloadActor (char * actorName)\fR [virtual]\fP"
+
+.SS "virtual void MlePlayer::recvUnloadGroup (char * groupName)\fR [virtual]\fP"
+
+.SS "virtual void MlePlayer::recvUnloadScene (char * sceneName)\fR [virtual]\fP"
+
+.SS "virtual void MlePlayer::recvUnregisterProperty (char * actorName, char * propName)\fR [virtual]\fP"
+
+.SS "virtual void MlePlayer::recvViewAll ()\fR [virtual]\fP"
+
+.SS "virtual void MlePlayer::recvWorkprintItem (void * data)\fR [virtual]\fP"
+
+.SS "void MlePlayer::registerProp (MleActor * actor, const char * prop)"
+
+.SS "virtual void MlePlayer::registerWithStage ()\fR [virtual]\fP"
+
+.SS "static void MlePlayer::rightMouseCB (XEvent * e, void * clientData)\fR [static]\fP"
+
+.SS "virtual int MlePlayer::sendDoubleClick (MleActor * actor, int keymask)\fR [virtual]\fP"
+
+.SS "virtual MleDwpGroup * MlePlayer::sendGetWorkprintGroup (const char * id)\fR [virtual]\fP"
+
+.SS "virtual MleDwpMediaRef * MlePlayer::sendGetWorkprintMediaRef (const char * id)\fR [virtual]\fP"
+
+.SS "virtual MleDwpScene * MlePlayer::sendGetWorkprintScene (const char * id)\fR [virtual]\fP"
+
+.SS "virtual MleDwpSet * MlePlayer::sendGetWorkprintSet (const char * setName)\fR [virtual]\fP"
+
+.SS "virtual int MlePlayer::sendLoadWorkprint (const char * filename)\fR [virtual]\fP"
+
+.SS "virtual int MlePlayer::sendManip (char * manipTypeStr, char * actorName, MlTransform * t, int is3d = \fR1\fP)\fR [virtual]\fP"
+
+.SS "virtual int MlePlayer::sendPick (char * setName, char * actorName)\fR [virtual]\fP"
+
+.SS "virtual int MlePlayer::sendPropertyChange (MleActor * actor, char * propertyName)\fR [virtual]\fP"
+
+.SS "virtual int MlePlayer::sendRightMouse (XEvent * e)\fR [virtual]\fP"
+
+.SS "virtual int MlePlayer::sendStats (int time)\fR [virtual]\fP"
+
+.SS "virtual int MlePlayer::sendUnpick (char * setName, char * actorName)\fR [virtual]\fP"
+
+.SS "virtual int MlePlayer::sendWindow (Window w)\fR [virtual]\fP"
+
+.SS "void MlePlayer::setErrorFD (int fd)\fR [inline]\fP"
+
+.SS "void MlePlayer::setFrameAdvanceCB (void(*)(void *) func, void * data = \fRNULL\fP)\fR [inline]\fP"
+
+.SS "void MlePlayer::setInitWindowCB (void(*)(void *) func, void * data = \fRNULL\fP)\fR [inline]\fP"
+
+.SS "void MlePlayer::setRefreshCB (void(*)(void *) func, void * data = \fRNULL\fP)\fR [inline]\fP"
+
+.SS "void MlePlayer::setToolsInitFinishedCB (void(*)(void *) func, void * data = \fRNULL\fP)\fR [inline]\fP"
+
+.SS "static void MlePlayer::signalHandler (int signal,  \&.\&.\&.)\fR [static]\fP, \fR [protected]\fP"
+
+.SS "static void MlePlayer::startManipCB (MleActor * actor, void * clientData)\fR [static]\fP"
+
+.SS "static void MlePlayer::unpickCB (MleActor * actor, void * clientData)\fR [static]\fP"
+
+.SS "void MlePlayer::unregisterProp (MleActor * actor, const char * prop)"
+
+.SH "Member Data Documentation"
+.PP 
+.SS "void(* MlePlayer::frameAdvanceCB) (void *)\fR [protected]\fP"
+
+.SS "void* MlePlayer::frameAdvanceData\fR [protected]\fP"
+
+.SS "void(* MlePlayer::initWindowCB) (void *)\fR [protected]\fP"
+
+.SS "void* MlePlayer::initWindowData\fR [protected]\fP"
+
+.SS "int MlePlayer::m_curPlacementState\fR [protected]\fP"
+
+.SS "int MlePlayer::m_curStageEditMode\fR [protected]\fP"
+
+.SS "int MlePlayer::m_errorFD\fR [protected]\fP"
+
+.SS "int MlePlayer::m_prefHeight\fR [protected]\fP"
+
+.SS "int MlePlayer::m_prefWidth\fR [protected]\fP"
+
+.SS "\fBMlePropArray\fP MlePlayer::m_propArray\fR [protected]\fP"
+
+.SS "int MlePlayer::m_quit\fR [protected]\fP"
+
+.SS "int MlePlayer::m_running\fR [protected]\fP"
+
+.SS "int MlePlayer::m_sendStats\fR [protected]\fP"
+
+.SS "VisualID MlePlayer::m_vid\fR [protected]\fP"
+
+.SS "Window MlePlayer::m_wid\fR [protected]\fP"
+
+.SS "void(* MlePlayer::refreshCB) (void *)\fR [protected]\fP"
+
+.SS "void* MlePlayer::refreshData\fR [protected]\fP"
+
+.SS "void(* MlePlayer::toolsInitFinishedCB) (void *)\fR [protected]\fP"
+
+.SS "void* MlePlayer::toolsInitFinishedData\fR [protected]\fP"
+
+
+.SH "Author"
+.PP 
+Generated automatically by Doxygen for mle-atk from the source code\&.

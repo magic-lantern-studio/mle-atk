@@ -1,0 +1,314 @@
+.TH "AtkWire" 3 "Version 1.0.0" "mle-atk" \" -*- nroff -*-
+.ad l
+.nh
+.SH NAME
+AtkWire \- This class is used for sending and recieving messages over the network\&.  
+
+.SH SYNOPSIS
+.br
+.PP
+.PP
+\fR#include <AtkWire\&.h>\fP
+.SS "Public Member Functions"
+
+.in +1c
+.ti -1c
+.RI "\fBAtkWire\fP (int readFD, int writeFD)"
+.br
+.RI "A constructor that specifies the read and write file descriptors\&. "
+.ti -1c
+.RI "virtual \fB~AtkWire\fP ()"
+.br
+.RI "The destructor\&. "
+.ti -1c
+.RI "virtual int \fBsendMsg\fP (void *destObj, const char *msgName, void *msgData=0, int msgDataLen=0)"
+.br
+.RI "Send a message to the specified destination\&. "
+.ti -1c
+.RI "virtual int \fBsendMsg\fP (\fBAtkWireMsg\fP *msg)"
+.br
+.RI "Send a message\&. "
+.ti -1c
+.RI "virtual \fBAtkWireMsg\fP * \fBrecvMsg\fP ()"
+.br
+.RI "Recieve a message\&. "
+.ti -1c
+.RI "virtual \fBAtkWireMsg\fP * \fBrecvMsgFromFD\fP ()"
+.br
+.RI "Recieve a message from the read file descriptor\&. "
+.ti -1c
+.RI "virtual \fBAtkWireMsg\fP * \fBsendSyncMsg\fP (\fBAtkWired\fP *wired, void *destObj, const char *msgName, void *msgData=0, int msgDataLen=0)"
+.br
+.RI "Send a synchronous message to the specified destination\&. "
+.ti -1c
+.RI "virtual \fBAtkWireMsg\fP * \fBsendSyncMsg\fP (\fBAtkWired\fP *wired, \fBAtkWireMsg\fP *msg)"
+.br
+.RI "Send a synchronous message\&. "
+.ti -1c
+.RI "int \fBgetFD\fP ()"
+.br
+.RI "Get the read file descriptor\&. "
+.ti -1c
+.RI "virtual int \fBgetNumMsgs\fP ()"
+.br
+.RI "Check to see if any messages are pending in the queue\&. "
+.ti -1c
+.RI "int \fBgetLostConnection\fP ()"
+.br
+.RI "Check to see if the connection is lost\&. "
+.ti -1c
+.RI "void * \fBoperator new\fP (size_t tSize)"
+.br
+.RI "Override operator new\&. "
+.ti -1c
+.RI "void * \fBoperator new[]\fP (size_t tSize)"
+.br
+.RI "Override operator new array\&. "
+.ti -1c
+.RI "void \fBoperator delete\fP (void *p)"
+.br
+.RI "Override operator delete\&. "
+.ti -1c
+.RI "void \fBoperator delete[]\fP (void *p)"
+.br
+.RI "Override operator delete array\&. "
+.in -1c
+.SS "Protected Attributes"
+
+.in +1c
+.ti -1c
+.RI "int \fBm_readFD\fP"
+.br
+.RI "The read file descriptor\&. "
+.ti -1c
+.RI "int \fBm_writeFD\fP"
+.br
+.RI "The write file descriptor\&. "
+.ti -1c
+.RI "\fBAtkWireMsg\fP * \fBm_head\fP"
+.br
+.RI "The head of the message queue\&. "
+.ti -1c
+.RI "\fBAtkWireMsg\fP * \fBm_tail\fP"
+.br
+.RI "The tail of the message queue\&. "
+.ti -1c
+.RI "int \fBm_lostConnection\fP"
+.br
+.RI "Flag indicating whether network connection is lost\&. "
+.in -1c
+.SH "Detailed Description"
+.PP 
+This class is used for sending and recieving messages over the network\&. 
+.SH "Constructor & Destructor Documentation"
+.PP 
+.SS "AtkWire::AtkWire (int readFD, int writeFD)"
+
+.PP
+A constructor that specifies the read and write file descriptors\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIreadFD\fP The read file descriptor\&. 
+.br
+\fIwriteFD\fP The write file descriptor\&. 
+.RE
+.PP
+
+.SS "virtual AtkWire::~AtkWire ()\fR [virtual]\fP"
+
+.PP
+The destructor\&. 
+.SH "Member Function Documentation"
+.PP 
+.SS "int AtkWire::getFD ()\fR [inline]\fP"
+
+.PP
+Get the read file descriptor\&. 
+.PP
+\fBReturns\fP
+.RS 4
+The file dscriptor is returned\&. 
+.RE
+.PP
+
+.SS "int AtkWire::getLostConnection ()\fR [inline]\fP"
+
+.PP
+Check to see if the connection is lost\&. 
+.SS "virtual int AtkWire::getNumMsgs ()\fR [virtual]\fP"
+
+.PP
+Check to see if any messages are pending in the queue\&. 
+.SS "void AtkWire::operator delete (void * p)"
+
+.PP
+Override operator delete\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIp\fP A pointer to the memory to delete\&. 
+.RE
+.PP
+
+.SS "void AtkWire::operator delete[] (void * p)"
+
+.PP
+Override operator delete array\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIp\fP A pointer to the memory to delete\&. 
+.RE
+.PP
+
+.SS "void * AtkWire::operator new (size_t tSize)"
+
+.PP
+Override operator new\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fItSize\fP The size, in bytes, to allocate\&. 
+.RE
+.PP
+
+.SS "void * AtkWire::operator new[] (size_t tSize)"
+
+.PP
+Override operator new array\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fItSize\fP The size, in bytes, to allocate\&. 
+.RE
+.PP
+
+.SS "virtual \fBAtkWireMsg\fP * AtkWire::recvMsg ()\fR [virtual]\fP"
+
+.PP
+Recieve a message\&. 
+.PP
+\fBReturns\fP
+.RS 4
+If a message is successfully recieved, then a pointer to a message package is returned\&. Otherwise, \fBNULL\fP will be returned\&. 
+.RE
+.PP
+
+.SS "virtual \fBAtkWireMsg\fP * AtkWire::recvMsgFromFD ()\fR [virtual]\fP"
+
+.PP
+Recieve a message from the read file descriptor\&. 
+.PP
+\fBReturns\fP
+.RS 4
+If a message is successfully recieved, then a pointer to a message package is returned\&. Otherwise, \fBNULL\fP will be returned\&. 
+.RE
+.PP
+
+.SS "virtual int AtkWire::sendMsg (\fBAtkWireMsg\fP * msg)\fR [virtual]\fP"
+
+.PP
+Send a message\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fImsg\fP A pointer to the message package\&.
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+Upon success, \fB0\fP will be returned\&. If the message is not sent successfully, then a negative value will be returned\&. 
+.RE
+.PP
+
+.SS "virtual int AtkWire::sendMsg (void * destObj, const char * msgName, void * msgData = \fR0\fP, int msgDataLen = \fR0\fP)\fR [virtual]\fP"
+
+.PP
+Send a message to the specified destination\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIdestObj\fP The destination Object to send the message to\&. 
+.br
+\fImsgName\fP The name of the message\&. 
+.br
+\fImsgData\fP A pointer to the message payload\&. 
+.br
+\fImsgDataLen\fP The size of the message payload\&.
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+Upon success, \fB0\fP will be returned\&. If the message is not sent successfully, then a negative value will be returned\&. 
+.RE
+.PP
+
+.SS "virtual \fBAtkWireMsg\fP * AtkWire::sendSyncMsg (\fBAtkWired\fP * wired, \fBAtkWireMsg\fP * msg)\fR [virtual]\fP"
+
+.PP
+Send a synchronous message\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIwired\fP A pointer to the 'network', or wire, to transmit the message on\&. 
+.br
+\fImsg\fP A pointer to the message package to send\&.
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+Upon success, a pointer to the reply message package is returned\&. Otherwise, \fBnull\fP will be returned\&. 
+.RE
+.PP
+
+.SS "virtual \fBAtkWireMsg\fP * AtkWire::sendSyncMsg (\fBAtkWired\fP * wired, void * destObj, const char * msgName, void * msgData = \fR0\fP, int msgDataLen = \fR0\fP)\fR [virtual]\fP"
+
+.PP
+Send a synchronous message to the specified destination\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIwired\fP A pointer to the 'network', or wire, to transmit the message on\&. *
+.br
+\fIdestObj\fP The destination Object to send the message to\&. 
+.br
+\fImsgName\fP The name of the message\&. 
+.br
+\fImsgData\fP A pointer to the message payload\&. 
+.br
+\fImsgDataLen\fP The size of the message payload\&.
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+Upon success, a pointer to the reply message package is returned\&. Otherwise, \fBnull\fP will be returned\&. 
+.RE
+.PP
+
+.SH "Member Data Documentation"
+.PP 
+.SS "\fBAtkWireMsg\fP* AtkWire::m_head\fR [protected]\fP"
+
+.PP
+The head of the message queue\&. 
+.SS "int AtkWire::m_lostConnection\fR [protected]\fP"
+
+.PP
+Flag indicating whether network connection is lost\&. 
+.SS "int AtkWire::m_readFD\fR [protected]\fP"
+
+.PP
+The read file descriptor\&. 
+.SS "\fBAtkWireMsg\fP* AtkWire::m_tail\fR [protected]\fP"
+
+.PP
+The tail of the message queue\&. 
+.SS "int AtkWire::m_writeFD\fR [protected]\fP"
+
+.PP
+The write file descriptor\&. 
+
+.SH "Author"
+.PP 
+Generated automatically by Doxygen for mle-atk from the source code\&.

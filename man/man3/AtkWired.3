@@ -1,0 +1,277 @@
+.TH "AtkWired" 3 "Version 1.0.0" "mle-atk" \" -*- nroff -*-
+.ad l
+.nh
+.SH NAME
+AtkWired
+.SH SYNOPSIS
+.br
+.PP
+.PP
+\fR#include <AtkWired\&.h>\fP
+.PP
+Inherited by \fBMlePlayer\fP\&.
+.SS "Public Member Functions"
+
+.in +1c
+.ti -1c
+.RI "\fBAtkWired\fP (const char *name, \fBAtkWire\fP *wire, void *objID)"
+.br
+.ti -1c
+.RI "virtual \fB~AtkWired\fP ()"
+.br
+.ti -1c
+.RI "virtual \fBAtkWireMsg\fP * \fBdeliverMsg\fP (\fBAtkWireMsg\fP *msg)"
+.br
+.ti -1c
+.RI "virtual \fBAtkWireMsg\fP * \fBrecvAndDeliverMsg\fP ()"
+.br
+.ti -1c
+.RI "virtual int \fBgetFD\fP ()"
+.br
+.ti -1c
+.RI "virtual void \fBsendID\fP ()"
+.br
+.ti -1c
+.RI "virtual int \fBpendingMsgs\fP ()"
+.br
+.ti -1c
+.RI "virtual \fBAtkWireFunc\fP * \fBfind\fP (const char *name, int recv=0)"
+.br
+.ti -1c
+.RI "virtual \fBAtkWireFunc\fP * \fBfindRecv\fP (const char *name)"
+.br
+.ti -1c
+.RI "virtual \fBAtkWireFunc\fP * \fBfindInArray\fP (const char *name, int recv)"
+.br
+.ti -1c
+.RI "virtual void \fBaddToArray\fP (\fBAtkWireFunc\fP *wf)"
+.br
+.ti -1c
+.RI "virtual void \fBaddToRecvArray\fP (\fBAtkWireFunc\fP *wf)"
+.br
+.ti -1c
+.RI "char * \fBgetName\fP ()"
+.br
+.ti -1c
+.RI "\fBAtkWire\fP * \fBgetWire\fP ()"
+.br
+.ti -1c
+.RI "void \fBsetWire\fP (\fBAtkWire\fP *w)"
+.br
+.ti -1c
+.RI "pid_t \fBgetPID\fP ()"
+.br
+.ti -1c
+.RI "void \fBsetPID\fP (pid_t p)"
+.br
+.ti -1c
+.RI "void * \fBgetObjID\fP ()"
+.br
+.ti -1c
+.RI "void * \fBgetUserData\fP ()"
+.br
+.ti -1c
+.RI "void * \fBgetUserData2\fP ()"
+.br
+.ti -1c
+.RI "void \fBsetUserData\fP (void *d)"
+.br
+.ti -1c
+.RI "void \fBsetUserData2\fP (void *d)"
+.br
+.ti -1c
+.RI "void \fBsetParentData\fP (void *d)"
+.br
+.ti -1c
+.RI "void * \fBgetParentData\fP ()"
+.br
+.ti -1c
+.RI "void \fBsetWindowData\fP (int d)"
+.br
+.ti -1c
+.RI "int \fBgetWindowData\fP ()"
+.br
+.ti -1c
+.RI "void \fBprintWireFuncs\fP (int recv)"
+.br
+.ti -1c
+.RI "void * \fBoperator new\fP (size_t tSize)"
+.br
+.RI "Override operator new\&. "
+.ti -1c
+.RI "void * \fBoperator new[]\fP (size_t tSize)"
+.br
+.RI "Override operator new array\&. "
+.ti -1c
+.RI "void \fBoperator delete\fP (void *p)"
+.br
+.RI "Override operator delete\&. "
+.ti -1c
+.RI "void \fBoperator delete[]\fP (void *p)"
+.br
+.RI "Override operator delete array\&. "
+.in -1c
+.SS "Protected Attributes"
+
+.in +1c
+.ti -1c
+.RI "\fBAtkWire\fP * \fBm_wire\fP"
+.br
+.ti -1c
+.RI "void * \fBm_objID\fP"
+.br
+.ti -1c
+.RI "char * \fBm_name\fP"
+.br
+.ti -1c
+.RI "pid_t \fBm_pid\fP"
+.br
+.ti -1c
+.RI "void * \fBm_userData\fP"
+.br
+.ti -1c
+.RI "void * \fBm_userData2\fP"
+.br
+.ti -1c
+.RI "void * \fBm_parentData\fP"
+.br
+.ti -1c
+.RI "int \fBm_windowData\fP"
+.br
+.ti -1c
+.RI "\fBAtkWireFuncArray\fP \fBm_wireFuncs\fP"
+.br
+.ti -1c
+.RI "\fBAtkWireFuncArray\fP \fBm_recvWireFuncs\fP"
+.br
+.in -1c
+.SH "Constructor & Destructor Documentation"
+.PP 
+.SS "AtkWired::AtkWired (const char * name, \fBAtkWire\fP * wire, void * objID)"
+
+.SS "virtual AtkWired::~AtkWired ()\fR [virtual]\fP"
+
+.SH "Member Function Documentation"
+.PP 
+.SS "virtual void AtkWired::addToArray (\fBAtkWireFunc\fP * wf)\fR [virtual]\fP"
+
+.SS "virtual void AtkWired::addToRecvArray (\fBAtkWireFunc\fP * wf)\fR [virtual]\fP"
+
+.SS "virtual \fBAtkWireMsg\fP * AtkWired::deliverMsg (\fBAtkWireMsg\fP * msg)\fR [virtual]\fP"
+
+.PP
+Reimplemented in \fBMlePlayer\fP\&.
+.SS "virtual \fBAtkWireFunc\fP * AtkWired::find (const char * name, int recv = \fR0\fP)\fR [virtual]\fP"
+
+.SS "virtual \fBAtkWireFunc\fP * AtkWired::findInArray (const char * name, int recv)\fR [virtual]\fP"
+
+.SS "virtual \fBAtkWireFunc\fP * AtkWired::findRecv (const char * name)\fR [virtual]\fP"
+
+.SS "virtual int AtkWired::getFD ()\fR [virtual]\fP"
+
+.SS "char * AtkWired::getName ()\fR [inline]\fP"
+
+.SS "void * AtkWired::getObjID ()\fR [inline]\fP"
+
+.SS "void * AtkWired::getParentData ()\fR [inline]\fP"
+
+.SS "pid_t AtkWired::getPID ()\fR [inline]\fP"
+
+.SS "void * AtkWired::getUserData ()\fR [inline]\fP"
+
+.SS "void * AtkWired::getUserData2 ()\fR [inline]\fP"
+
+.SS "int AtkWired::getWindowData ()\fR [inline]\fP"
+
+.SS "\fBAtkWire\fP * AtkWired::getWire ()\fR [inline]\fP"
+
+.SS "void AtkWired::operator delete (void * p)"
+
+.PP
+Override operator delete\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIp\fP A pointer to the memory to delete\&. 
+.RE
+.PP
+
+.SS "void AtkWired::operator delete[] (void * p)"
+
+.PP
+Override operator delete array\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIp\fP A pointer to the memory to delete\&. 
+.RE
+.PP
+
+.SS "void * AtkWired::operator new (size_t tSize)"
+
+.PP
+Override operator new\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fItSize\fP The size, in bytes, to allocate\&. 
+.RE
+.PP
+
+.SS "void * AtkWired::operator new[] (size_t tSize)"
+
+.PP
+Override operator new array\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fItSize\fP The size, in bytes, to allocate\&. 
+.RE
+.PP
+
+.SS "virtual int AtkWired::pendingMsgs ()\fR [virtual]\fP"
+
+.SS "void AtkWired::printWireFuncs (int recv)"
+
+.SS "virtual \fBAtkWireMsg\fP * AtkWired::recvAndDeliverMsg ()\fR [virtual]\fP"
+
+.SS "virtual void AtkWired::sendID ()\fR [virtual]\fP"
+
+.SS "void AtkWired::setParentData (void * d)\fR [inline]\fP"
+
+.SS "void AtkWired::setPID (pid_t p)\fR [inline]\fP"
+
+.SS "void AtkWired::setUserData (void * d)\fR [inline]\fP"
+
+.SS "void AtkWired::setUserData2 (void * d)\fR [inline]\fP"
+
+.SS "void AtkWired::setWindowData (int d)\fR [inline]\fP"
+
+.SS "void AtkWired::setWire (\fBAtkWire\fP * w)\fR [inline]\fP"
+
+.SH "Member Data Documentation"
+.PP 
+.SS "char* AtkWired::m_name\fR [protected]\fP"
+
+.SS "void* AtkWired::m_objID\fR [protected]\fP"
+
+.SS "void* AtkWired::m_parentData\fR [protected]\fP"
+
+.SS "pid_t AtkWired::m_pid\fR [protected]\fP"
+
+.SS "\fBAtkWireFuncArray\fP AtkWired::m_recvWireFuncs\fR [protected]\fP"
+
+.SS "void* AtkWired::m_userData\fR [protected]\fP"
+
+.SS "void* AtkWired::m_userData2\fR [protected]\fP"
+
+.SS "int AtkWired::m_windowData\fR [protected]\fP"
+
+.SS "\fBAtkWire\fP* AtkWired::m_wire\fR [protected]\fP"
+
+.SS "\fBAtkWireFuncArray\fP AtkWired::m_wireFuncs\fR [protected]\fP"
+
+
+.SH "Author"
+.PP 
+Generated automatically by Doxygen for mle-atk from the source code\&.

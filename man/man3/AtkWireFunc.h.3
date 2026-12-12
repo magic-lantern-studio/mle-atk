@@ -1,0 +1,189 @@
+.TH "mle/AtkWireFunc.h" 3 "Version 1.0.0" "mle-atk" \" -*- nroff -*-
+.ad l
+.nh
+.SH NAME
+mle/AtkWireFunc.h \- This file contains utilities for managing functions that send and recieve messages over a wire\&.  
+
+.SH SYNOPSIS
+.br
+.PP
+\fR#include <mle/mleatk_rehearsal\&.h>\fP
+.br
+\fR#include <mle/AtkBasicArray\&.h>\fP
+.br
+
+.SS "Classes"
+
+.in +1c
+.ti -1c
+.RI "struct \fBAtkCreateWireFunc\fP"
+.br
+.ti -1c
+.RI "class \fBAtkCreateWireFuncArray\fP"
+.br
+.ti -1c
+.RI "class \fBAtkWireFunc\fP"
+.br
+.in -1c
+.SS "Macros"
+
+.in +1c
+.ti -1c
+.RI "#define \fBATK_WIREFUNC_HEADER\fP(CLASS)"
+.br
+.ti -1c
+.RI "#define \fBATK_WIREFUNC_RECV_HEADER\fP(CLASS)"
+.br
+.ti -1c
+.RI "#define \fBATK_WIREFUNC_SIMPLE_HEADER\fP(CLASS)"
+.br
+.ti -1c
+.RI "#define \fBATK_WIREFUNC_SIMPLE_RECV_HEADER\fP(CLASS)"
+.br
+.ti -1c
+.RI "#define \fBATK_WIREFUNC_SOURCE\fP(CLASS,  NAME)"
+.br
+.ti -1c
+.RI "#define \fBATK_WIREFUNC_SYNC_SOURCE\fP(CLASS,  NAME)"
+.br
+.ti -1c
+.RI "#define \fBATK_WIREFUNC_RECV_SOURCE\fP(CLASS,  NAME)"
+.br
+.ti -1c
+.RI "#define \fBATK_WIREFUNC_EXPORT\fP   __attribute__((visibility('default')))"
+.br
+.ti -1c
+.RI "#define \fBATK_WIREFUNC_MODULE\fP(CLASS)"
+.br
+.in -1c
+.SS "Typedefs"
+
+.in +1c
+.ti -1c
+.RI "typedef \fBAtkWireFunc\fP *(* \fBAtkCreateFunc\fP) ()"
+.br
+.ti -1c
+.RI "typedef void(* \fBRecvCallback\fP) (void *, \fBAtkWireMsg\fP *)"
+.br
+.in -1c
+.SH "Detailed Description"
+.PP 
+This file contains utilities for managing functions that send and recieve messages over a wire\&. 
+
+
+.SH "Macro Definition Documentation"
+.PP 
+.SS "#define ATK_WIREFUNC_EXPORT   __attribute__((visibility('default')))"
+
+.SS "#define ATK_WIREFUNC_HEADER(CLASS)"
+\fBValue:\fP.PP
+.nf
+  public:                                  \\
+    CLASS();                               \\
+    static void initClass(void);           \\
+    static AtkWireFunc* createObj(void);
+.fi
+
+.SS "#define ATK_WIREFUNC_MODULE(CLASS)"
+\fBValue:\fP.PP
+.nf
+    extern "C" ATK_WIREFUNC_EXPORT void initClass(void) \\
+    {                                                   \\
+        CLASS::initClass();                             \\
+    }
+.fi
+
+.SS "#define ATK_WIREFUNC_RECV_HEADER(CLASS)"
+\fBValue:\fP.PP
+.nf
+  public:                                  \\
+    CLASS();                               \\
+    static void initClass(void);           \\
+    static AtkWireFunc* createObj(void);   \\
+    virtual AtkWireMsg* recvMsg(AtkWired*, AtkWireMsg*);
+.fi
+
+.SS "#define ATK_WIREFUNC_RECV_SOURCE(CLASS, NAME)"
+\fBValue:\fP.PP
+.nf
+    CLASS::CLASS() { m_name = (char*) NAME; }               \\
+                                                      \\
+    AtkWireFunc* CLASS::createObj()                 \\
+    {                                                 \\
+        return(new CLASS);                            \\
+    }                                                 \\
+                                                      \\
+    void CLASS::initClass(void)                     \\
+    {                                                 \\
+        AtkWireFunc::addToRecvArray(NAME, createObj); \\
+    }
+.fi
+
+.SS "#define ATK_WIREFUNC_SIMPLE_HEADER(CLASS)"
+\fBValue:\fP.PP
+.nf
+class CLASS : public AtkWireFunc {         \\
+  public:                                  \\
+    CLASS();                               \\
+    static void initClass(void);           \\
+    static AtkWireFunc* createObj(void);   \\
+};
+.fi
+
+.SS "#define ATK_WIREFUNC_SIMPLE_RECV_HEADER(CLASS)"
+\fBValue:\fP.PP
+.nf
+class CLASS : public AtkWireFunc {                       \\
+  public:                                                \\
+    CLASS();                                             \\
+    static void initClass(void);                         \\
+    static AtkWireFunc* createObj(void);                 \\
+    virtual AtkWireMsg* recvMsg(AtkWired*, AtkWireMsg*); \\
+};
+.fi
+
+.SS "#define ATK_WIREFUNC_SOURCE(CLASS, NAME)"
+\fBValue:\fP.PP
+.nf
+    CLASS::CLASS() { m_name = (char*) NAME; }           \\
+                                                  \\
+    AtkWireFunc* CLASS::createObj()             \\
+    {                                             \\
+        return(new CLASS);                        \\
+    }                                             \\
+                                                  \\
+    void CLASS::initClass(void)                 \\
+    {                                             \\
+        AtkWireFunc::addToArray(NAME, createObj); \\
+    }
+.fi
+
+.SS "#define ATK_WIREFUNC_SYNC_SOURCE(CLASS, NAME)"
+\fBValue:\fP.PP
+.nf
+    CLASS::CLASS()                            \\
+    {                                             \\
+        m_name = (char*) NAME;                            \\
+        m_sendSynced = 1;                         \\
+    }                                             \\
+                                                  \\
+    AtkWireFunc* CLASS::createObj()             \\
+    {                                             \\
+        return(new CLASS);                        \\
+    }                                             \\
+                                                  \\
+    void CLASS::initClass(void)                 \\
+    {                                             \\
+        AtkWireFunc::addToArray(NAME, createObj); \\
+    }
+.fi
+
+.SH "Typedef Documentation"
+.PP 
+.SS "typedef \fBAtkWireFunc\fP *(* AtkCreateFunc) ()"
+
+.SS "typedef void(* RecvCallback) (void *, \fBAtkWireMsg\fP *)"
+
+.SH "Author"
+.PP 
+Generated automatically by Doxygen for mle-atk from the source code\&.
