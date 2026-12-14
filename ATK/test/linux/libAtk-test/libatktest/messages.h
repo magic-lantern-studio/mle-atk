@@ -150,7 +150,11 @@ class Recorder : public MlePlayer
     void recvLoadSet(const char *s) override { called("LoadSet", {str(s)}); }
     void recvSetSetName(char *a, char *b) override { called("SetSetName", {str(a), str(b)}); }
     void recvToolsInitFinished() override { called("ToolsInitFinished"); }
+#ifdef MLE_QT
+    void recvReparentWindow(WId w) override { called("ReparentWindow", {num((int)w)}); }
+#else
     void recvReparentWindow(Window w) override { called("ReparentWindow", {num((int)w)}); }
+#endif /* MLE_QT */
 };
 
 // The parameters of a message: i an int, s a string, t a transform, f three

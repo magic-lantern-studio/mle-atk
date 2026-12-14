@@ -1,19 +1,26 @@
 QT += widgets
 
 TARGET = mleatk
+# The Debug library is named with a "d".
+CONFIG(debug, debug|release) {
+    TARGET = $${TARGET}d
+    DEFINES += MLE_DEBUG
+}
 TEMPLATE = lib
 DEFINES += LIBMLEATK_REHEARSAL_LIBRARY
 
 CONFIG += c++11
+VERSION = 1.0.0
 
-unix: MLE_ROOT = /opt/MagicLantern
-#unix: MLE_HOME = /media/workarea/msm/Projects/WizzerWorks/MagicLanternPythonHome
-unix: MLE_HOME = $$(MLE_HOME)
+# MLE_ROOT, /opt/MagicLantern if not set, has the headers of the other
+# libraries and takes the install.
+MLE_ROOT = $$(MLE_ROOT)
+isEmpty(MLE_ROOT): MLE_ROOT = /opt/MagicLantern
 
 INCLUDEPATH += \
     $$PWD/../../../../linux/include \
     $$PWD/../../../../common/include \
-    /opt/MagicLantern/include \
+    $$MLE_ROOT/include \
     /usr/local/include
 
 # The following define makes your compiler emit warnings if you use
@@ -23,7 +30,12 @@ INCLUDEPATH += \
 DEFINES += QT_DEPRECATED_WARNINGS
 
 DEFINES += \
-    MLE_NOT_DLL \
+    MLE_NOT_UTIL_DLL \
+    MLE_NOT_MATH_DLL \
+    MLE_NOT_DWP_DLL \
+    MLE_NOT_RUNTIME_DLL \
+    MLE_NOT_3DCAMERACARRIER_DLL \
+    MLE_NOT_3DSET_DLL \
     MLE_REHEARSAL \
     MLE_DIGITAL_WORKPRINT \
     MLE_QT
@@ -59,8 +71,8 @@ macx {
 
 # Default rules for deployment.
 unix {
-    target.path = /opt/MagicLantern/lib/mle/qt/rehearsal
-    headers.path = /opt/MagicLantern/include/mle
+    target.path = $$MLE_ROOT/lib/rehearsal
+    headers.path = $$MLE_ROOT/include/mle
     headers.files = $$HEADERS
     INSTALLS += target headers
 }
